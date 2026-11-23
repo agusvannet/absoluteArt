@@ -28,46 +28,106 @@ function desplegar(idDuenio) {
     }
 }
 
+function agregarCarpetaBotonesCategoriaPreset(subCategoria, categoria) {
+    let ubicacion = document.getElementById('listaPresets').getElementsByClassName('lista')[0]
+    if (!ubicacion.querySelector('.categoriaPreset.' + categoria)) {
+        const carpetaNueva = document.createElement('div')
+        carpetaNueva.classList.add('categoriaPreset')
+        carpetaNueva.classList.add(categoria)
+        ubicacion.append(carpetaNueva)
+    }
+    ubicacion = ubicacion.querySelector('.categoriaPreset.' + categoria)
+
+    if (!ubicacion.querySelector('.subCategoriaPreset.' + subCategoria)) {
+        const carpetaNueva = document.createElement('div')
+        carpetaNueva.classList.add('subCategoriaPreset')
+        carpetaNueva.classList.add(categoria)
+        carpetaNueva.classList.add(subCategoria)
+        ubicacion.append(carpetaNueva)
+    }
+}
+
+function agregarCarpetasBotoncategoriaPreset(categoria) {
+    let ubicacionBoton = document.getElementById('listaSubCategoriasPreset')
+    if (!ubicacionBoton.querySelector('.categoriaPresetBotones.' + categoria)) {
+        if (!menu.tiposHerramientas.includes(categoria))
+            menu.tiposHerramientas.push(categoria)
+        const carpetaNueva = document.createElement('div')
+        carpetaNueva.classList.add('categoriaPresetBotones')
+        carpetaNueva.classList.add(categoria)
+        ubicacionBoton.append(carpetaNueva)
+        agregarBotonSubCategoriasPreset('todos', categoria)
+    }
+}
+
+function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
+    let ubicacion = document.getElementById('listaSubCategoriasPreset')
+    if (ubicacion.querySelector('#botonSubCategoriaHerramienta' + subCategoria + categoria))
+        return
+
+    if (subCategoria !== 'todos')
+        agregarCarpetaBotonesCategoriaPreset(subCategoria, categoria)
+    agregarCarpetasBotoncategoriaPreset(categoria)
+
+    ubicacion = ubicacion.querySelector('.categoriaPresetBotones.' + categoria)
+
+    ubicacion.insertAdjacentHTML('beforeend', `
+        <button button type="button" class="categoriaHerramienta" id="botonSubCategoriaHerramienta${subCategoria + categoria}" 
+            onclick="
+                cambiarSubCategoriaHerramientaActiva('${subCategoria}')
+                document.getElementById('listaPresets').querySelector('.lista').onscroll()
+                ">
+            <img src="/interfaz/imagenes/pincelNaranja.png" alt="">
+            <p>${subCategoria}</p>
+        </button>
+    `);
+}
+
+
 function agregarPresetHtml(preset) {
-    const ubicacion = document.getElementById('listaPresets').getElementsByClassName('lista')[0]
+    agregarBotonSubCategoriasPreset(preset.subCategoria, preset.categoria)
+
+    const ubicacion = document.getElementById('listaPresets').querySelector('.subCategoriaPreset.' + preset.subCategoria + '.' + preset.categoria)
     let clases = 'preset '
     if (!pintor.obtenerHerramienta(preset.trazo.herramienta).perteneceCategoria(pintor.obtenerCategoria("pinceles")))
         clases += ' grande'
     ubicacion.insertAdjacentHTML('beforeend', `
-    <div class="${clases}" id="preset-${preset.id}">
-        <button type="button" class="presentacion" onclick ="
-        plegar('configuracionPreset') ;
-        cambiarPresetActivo(${preset.id})   ;
-        actualizarValoresHtml()
-        ">
-        
-         <canvas width="1" height="1"></canvas>
+        <div class="${clases}" id="preset-${preset.id}" data-identificador ="${preset.id}">
+            <button type="button" class="presentacion" onclick =" cambiarPresetActivo(${preset.id}) ; ">
+            <div class="contenedorCanvas">
+
+            </div>
             <div class="nombrePreset">${preset.nombre}</div>
-        </button>
-        <div class="acciones">
-            <button type="button" class="boton accionPreset">
-                <img src="/interfaz/imagenes/botonNaranja.svg" alt="">
             </button>
+            <div class="acciones">
+                <button type="button" class="boton accionPreset">
+                    <img src="/interfaz/imagenes/botonNaranja.svg" alt="">
+                </button>
+            </div>
         </div>
-    </div>
     `);
 }
 
-function renderizarPreVisualizacionPreset(preRend) {
-    const canvas = document.getElementById('preset-' + preRend.id)
-    if (canvas)
-        preRend.renderizarPreset({
-            canvas: canvas.querySelector('canvas'),
-            recalcularTrayectos: true,
-            cantPuntos: 25,
-            paddingHorizontal: 15,
-            paddingVertical: 15,
-        })
+function renderizarPreVisualizacionPreset(presRend, canvas) {
+    if (!canvas) {
+        const preset = document.getElementById('preset-' + presRend.id);
+        canvas = preset.querySelector('canvas')
+    }
+    if (!canvas)
+        return
+    presRend.renderizarPreset({
+        canvas,
+        recalcularTrayectos: true,
+        cantPuntos: 25,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
+    })
+
 }
 
 for (const preset of categoriaPresets.todos) {
     agregarPresetHtml(preset)
-    renderizarPreVisualizacionPreset(preset)
+    //renderizarPreVisualizacionPreset(preset)
 }
 
 const renderizar = (preset) => {
@@ -79,7 +139,7 @@ const renderizar = (preset) => {
         paddingVertical: 45,
     })
 }
-
+//#region cosas de configurar el trazo
 const carpetasValoresTrazo = {}
 
 class carpetaValor {
@@ -100,9 +160,9 @@ class carpetaValorSeleccionable extends carpetaValor {
     }
 
     actualizarValoresHtml() {
-        const valorActual = (this.valorProcedencia.nombre) ? trazoActivo[this.valorProcedencia.accesoVariable] : this.valorProcedencia
+        const valorActual = (this.valorProcedencia.nombre) ? menu.trazoActivo[this.valorProcedencia.accesoVariable] : this.valorProcedencia
         this.valorActual.innerHTML = valorActual;
-        this.listaSeleccionables.dataset.idtrazo = idPresetActivo
+        this.listaSeleccionables.dataset.idtrazo = menu.idPresetActivo
         if (this.lienzoPresentacion) {
             this.funcionRenderizar(this.lienzoPresentacion, valorActual)
         }
@@ -130,8 +190,8 @@ class carpetaValorSwitch {
     }
 
     actualizarValoresHtml() {
-        this.divSwitch.dataset.idtrazo = idPresetActivo
-        const valorActual = trazoActivo[this.valorProcedencia.accesoVariable]
+        this.divSwitch.dataset.idtrazo = menu.idPresetActivo
+        const valorActual = menu.trazoActivo[this.valorProcedencia.accesoVariable]
         if (!valorActual) {
             this.divSwitch.classList.remove('activo')
             this.divSwitch.classList.add('inactivo')
@@ -155,7 +215,7 @@ class carpetaValorAccion {
     }
 
     actualizarValoresHtml() {
-        this.carpeta.dataset.idtrazo = idPresetActivo
+        this.carpeta.dataset.idtrazo = menu.idPresetActivo
     }
 }
 
@@ -166,21 +226,18 @@ class carpetaValorTrazoNumerico extends carpetaValor {
         this.botonMas = botonMas;
         this.range = range;
     }
-    sumarPaso(idtrazo) {
+    sumarPaso() {
         const valor = Number(this.range.value)
         this.range.value = Math.min(Number(this.range.max), valor + Number(this.range.step))
         this.valorActual.innerHTML = this.range.value
-        renderizar(categoriaPresets.todos[idtrazo])
-        renderizarPreVisualizacionPreset(categoriaPresets.todos[idtrazo])
+
         return Number(this.range.value)
     }
 
-    restarPaso(idtrazo) {
+    restarPaso() {
         const valor = Number(this.range.value)
         this.range.value = Math.max(Number(this.range.min), valor - Number(this.range.step))
         this.valorActual.innerHTML = this.range.value
-        renderizar(categoriaPresets.todos[idtrazo])
-        renderizarPreVisualizacionPreset(categoriaPresets.todos[idtrazo])
         return Number(this.range.value)
     }
 
@@ -189,18 +246,18 @@ class carpetaValorTrazoNumerico extends carpetaValor {
     }
 
     actualizarNumerosHtml() {
-        this.range.value = categoriaPresets.todos[idPresetActivo].trazo.obtenerValorString(this.valorProcedencia.accesoVariable)
+        this.range.value = categoriaPresets.todos[menu.idPresetActivo].trazo.obtenerValorString(this.valorProcedencia.accesoVariable)
         this.actualizarValor()
     }
 
     actualizarValoresHtml() {
         this.actualizarNumerosHtml()
-        this.range.dataset.idtrazo = idPresetActivo
-        this.botonMas.dataset.idtrazo = idPresetActivo
-        this.botonMenos.dataset.idtrazo = idPresetActivo
-        this.range.dataset.idTrazo = idPresetActivo
-        this.botonMas.dataset.idTrazo = idPresetActivo
-        this.botonMenos.dataset.idTrazo = idPresetActivo
+        this.range.dataset.idtrazo = menu.idPresetActivo
+        this.botonMas.dataset.idtrazo = menu.idPresetActivo
+        this.botonMenos.dataset.idtrazo = menu.idPresetActivo
+        this.range.dataset.idtrazo = menu.idPresetActivo
+        this.botonMas.dataset.idtrazo = menu.idPresetActivo
+        this.botonMenos.dataset.idtrazo = menu.idPresetActivo
     }
 }
 
@@ -234,16 +291,19 @@ class carpetaConjunto {
         }
     }
     actualizarValoresHtml() {
-        let valorPromedio = 0;
+        let valorPromedio = 0, cantRanges = 0;
         for (const actual of this.carpetasHijas) {
+            if (actual.valorProcedencia.tipoValor === 'numero') {
+                cantRanges++;
+                valorPromedio += menu.trazoActivo.obtenerValorString(actual.valorProcedencia.accesoVariable)
+            }
             actual.actualizarValoresHtml()
-            valorPromedio += trazoActivo.obtenerValorString(actual.valorProcedencia.accesoVariable)
         }
         valorPromedio = (valorPromedio / this.carpetasHijas.length).toFixed(2)
         this.rangeJefe.value = valorPromedio
         this.valorActualJefe.innerHTML = valorPromedio
-        this.contenedorInputs.dataset.idTrazo = idPresetActivo
-        this.contenedorInputs.dataset.idtrazo = idPresetActivo
+        this.contenedorInputs.dataset.idTrazo = menu.idPresetActivo
+        this.contenedorInputs.dataset.idtrazo = menu.idPresetActivo
     }
     actualizarNumerosHtml() {
         for (const actual of this.carpetasHijas) {
@@ -254,7 +314,7 @@ class carpetaConjunto {
 
 function agregarValorAccion(ubicacion, valor, antesDespues = 'afterbegin') {
     ubicacion.insertAdjacentHTML(antesDespues, `
-    <button class="valorPreset accion"  id="${valor.nombreCompleto}" data-idtrazo="${idPresetActivo}" onclick="
+    <button class="valorPreset accion"  id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}" onclick="
             carpetasValoresTrazo['${valor.nombreCompleto}'].accion(Number(this.dataset.idtrazo));
             renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]); 
             renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
@@ -275,14 +335,14 @@ function agregarValorAccion(ubicacion, valor, antesDespues = 'afterbegin') {
 
 function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin') {
     ubicacion.insertAdjacentHTML(antesDespues, `
-    <div class="valorPreset ${valor.categoria} " id="${valor.nombreCompleto}" data-idtrazo="${idPresetActivo}">
+    <div class="valorPreset ${valor.categoria} " id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}">
             <div class="configuracionValor">
                 <div class="texto"> 
                     <p class="nombreValor">${valor.nombre}</p>
                 </div>
                 <div class="desplegableValor desplegado" id="${valor.nombreCompleto}Desplegable">
                     <div class=" contenido">
-                        <div class="listaSeleccionables" data-idtrazo="${idPresetActivo}">
+                        <div class="listaSeleccionables" data-idtrazo="${menu.idPresetActivo}">
                         </div>
                     </div>
                     <button class="boton" type="button" onclick="plegarDesplegar('${valor.nombreCompleto}Desplegable')">
@@ -295,7 +355,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
     if (valor.preVisualizable) {
         document.getElementById(valor.nombreCompleto).insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
-                <canvas id="${valor.nombreCompleto}Canvas"> </canvas>
+                <canvas width="1" height="1" id="${valor.nombreCompleto}Canvas"></canvas>
             </div>
         `);
     }
@@ -303,8 +363,8 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
     let tamanioCanvasPresentacion = undefined
     for (const actual of valor.listaSelecciones) {
         listaSeleccionables.insertAdjacentHTML('beforeend', `
-            <button type="button" data-idtrazo="${idPresetActivo}" class="valorSeleccionable" id="${valor.nombreCompleto + actual}" onclick="
-                 trazoActivo.${valor.accesoVariable} = '${actual}' ;
+            <button type="button" data-idtrazo="${menu.idPresetActivo}" class="valorSeleccionable" id="${valor.nombreCompleto + actual}" onclick="
+                 menu.trazoActivo.${valor.accesoVariable} = '${actual}' ;
                  renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]); 
                  carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValoresHtml('${actual}');
                  renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]);
@@ -316,7 +376,9 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
             const lugarCanvas = document.getElementById(valor.nombreCompleto + actual)
             lugarCanvas.insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
-                <canvas></canvas>
+                <div class="contenedorCanvas">
+                    <canvas width="1" height="1"></canvas>
+                </div>
             </div>
         `);
             const canvas = lugarCanvas.querySelector('canvas')
@@ -353,12 +415,12 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
 
 function agregarValorSwitch(ubicacion, valor, antesDespues = 'afterbegin') {
     ubicacion.insertAdjacentHTML(antesDespues, `
-     <div class="valorPreset valorSwitch  ${valor.categoria}" id="${valor.nombreCompleto}" data-idtrazo = "${idPresetActivo}">
+     <div class="valorPreset valorSwitch  ${valor.categoria}" id="${valor.nombreCompleto}" data-idtrazo = "${menu.idPresetActivo}">
             <div class="nombreValor">
                 ${valor.nombre}
             </div>
-            <button type="button" class="switch activo"  data-idtrazo = "${idPresetActivo}"  onclick="
-                trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].switchear(this.dataset.idtrazo); 
+            <button type="button" class="switch activo"  data-idtrazo = "${menu.idPresetActivo}"  onclick="
+                menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].switchear(this.dataset.idtrazo); 
                 renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
                 renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo])
             ">
@@ -384,23 +446,25 @@ function agregarValorSwitch(ubicacion, valor, antesDespues = 'afterbegin') {
 function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
     const rango = trazo.obtenerRangoValor(valor.accesoVariable)
     ubicacion.insertAdjacentHTML(antesDespues, `
-        <div class="valorPreset ${valor.categoria}" id="${valor.nombreCompleto}" data-idtrazo = "${idPresetActivo}">
+        <div class="valorPreset ${valor.categoria}" id="${valor.nombreCompleto}" data-idtrazo = "${menu.idPresetActivo}">
                 <div class="configuracionValor">
                      <div class="texto">
                          <p  class="nombreValor"> ${valor.nombre} </p>
                          <p class="valorParametro"></p>
                      </div>
                         <div class="inputs">
-                            <button type="button" class="botonResta" data-idtrazo = "${idPresetActivo}"
+                            <button type="button" class="botonResta" data-idtrazo = "${menu.idPresetActivo}"
                                 onclick="
-                                    trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].restarPaso(Number(this.dataset.idtrazo)) 
+                                    menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].restarPaso(Number(this.dataset.idtrazo))
+                                    renderizar(categoriaPresets.todos[this.dataset.idtrazo])
+                                    renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo]) 
                                 ">
                                     -
                             </button>
                          <div class="rangeCaja inputRange">
-                         <input type="range" class="range" data-idtrazo = "${idPresetActivo}"
+                         <input type="range" class="range" data-idtrazo = "${menu.idPresetActivo}"
                          oninput = "
-                            trazoActivo.${valor.accesoVariable} = Number(this.value) ;
+                            menu.trazoActivo.${valor.accesoVariable} = Number(this.value) ;
                             renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]) ;
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValor(); 
                           " 
@@ -408,9 +472,11 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                           renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)])
                           ">
                      </div>
-                 <button type="button" class="botonSuma" data-idtrazo = "${idPresetActivo}"
-                 onclick="
-                    trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].sumarPaso(Number(this.dataset.idtrazo)) 
+                 <button type="button" class="botonSuma" data-idtrazo = "${menu.idPresetActivo}"
+                    onclick="
+                       menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].sumarPaso(Number(this.dataset.idtrazo)) 
+                       renderizar(categoriaPresets.todos[this.dataset.idtrazo])
+                       renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo]) 
                  ">
                      +
                  </button>
@@ -440,15 +506,15 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
 function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
     let asignacionesValores = ''
     for (const actual of valor.listaValores) {
-        asignacionesValores += 'trazoActivo.' + actual.accesoVariable + ' = Number(this.value) ;'
+        asignacionesValores += 'menu.trazoActivo.' + actual.accesoVariable + ' = Number(this.value) ;'
     }
 
     let asignacionesValoresBotonResta = ''
     for (const actual of valor.listaValores)
-        asignacionesValoresBotonResta += 'trazoActivo.' + actual.accesoVariable + ' = nuevoValorResta' + valor.nombreCompleto + ';'
+        asignacionesValoresBotonResta += 'menu.trazoActivo.' + actual.accesoVariable + ' = nuevoValorResta' + valor.nombreCompleto + ';'
     let asignacionesValoresBotonSuma = ''
     for (const actual of valor.listaValores)
-        asignacionesValoresBotonSuma += 'trazoActivo.' + actual.accesoVariable + ' = nuevoValorSuma' + valor.nombreCompleto + ';'
+        asignacionesValoresBotonSuma += 'menu.trazoActivo.' + actual.accesoVariable + ' = nuevoValorSuma' + valor.nombreCompleto + ';'
 
     ubicacion.insertAdjacentHTML(antesDespues, `
         <div class="conjuntoValoresPreset cerrado ${valor.categoria}"  id="${valor.nombreCompleto}">
@@ -458,11 +524,10 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
                         <p class="nombreValor"> ${valor.nombre} </p>
                         <p class="valorParametro">0</p>
                     </div>
-                    <div class="inputs" data-idtrazo = "${idPresetActivo}">
+                    <div class="inputs" data-idtrazo = "${menu.idPresetActivo}">
                         <button type="button" class="botonResta"  onclick ="
                         let nuevoValorResta${valor.nombreCompleto} = Number(carpetasValoresTrazo['${valor.nombreCompleto}'].darPaso(-1));
                         ${asignacionesValoresBotonResta}
-
                         carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarNumerosHtml(); 
                         renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]) ;
                         ">
@@ -529,12 +594,31 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
     rangeJefe.step = rango.salto
 
     for (const actual of valor.listaValores) {
-        carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorNumerico(listaValores, actual, 'beforeend'))
+        switch (actual.tipoValor) {
+            case 'numero':
+                carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorNumerico(listaValores, actual, 'beforeend'))
+                break;
+            case 'seleccion':
+                carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorSeleccionable(listaValores, actual, 'beforeend'))
+                break;
+            case 'switch':
+                carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorSwitch(listaValores, actual, 'beforeend'))
+                break;
+            case 'accion':
+                carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorAccion(listaValores, actual, 'beforeend'))
+                break;
+            case 'conjunto':
+                carpetasValoresTrazo[valor.nombreCompleto].carpetasHijas.push(agregarValorConjunto(listaValores, actual, 'beforeend'))
+                break;
+            default:
+                console.log('a')
+                break;
+        }
     }
 }
 
 function agregarValoresTrazo() {
-    for (const valor of valoresTrazo) {
+    for (const valor of menu.valoresTrazo) {
         let ubicacion = document.getElementById('listaValoresPreset')
         if (ubicacion.querySelector('.seccionCategoria.' + valor.categoria)) {
             ubicacion = ubicacion.querySelector('.seccionCategoria.' + valor.categoria)
@@ -552,8 +636,9 @@ function agregarValoresTrazo() {
             ubicacion = ubicacion.querySelector('.seccionCategoria.' + valor.categoria)
         }
 
-        if (!tiposCategoriasValor.includes(valor.categoria))
-            tiposCategoriasValor.push(valor.categoria)
+        if (!menu.tiposCategoriasValor.includes(valor.categoria)) {
+            menu.tiposCategoriasValor.push(valor.categoria)
+        }
 
         switch (valor.tipoValor) {
             case 'numero':
@@ -582,25 +667,26 @@ function agregarValoresTrazo() {
 }
 
 function actualizarValoresHtml() {
-    for (const valor of valoresTrazo) {
+    for (const valor of menu.valoresTrazo) {
         if (valor.esSeparacion) continue
         carpetasValoresTrazo[valor.nombreCompleto].actualizarValoresHtml();
     }
     acomodarNombrePreset()
-    renderizar(categoriaPresets.todos[idPresetActivo])
+    renderizar(categoriaPresets.todos[menu.idPresetActivo])
 }
 
 function acomodarDisplaysNone() {
-    for (const actual of tiposCategoriasValor) {
+    console.log(menu.tiposCategoriasValor)
+    for (const actual of menu.tiposCategoriasValor) {
         document.querySelector('.seccionCategoria.' + actual).style.display = 'none'
     }
-    document.querySelector('.seccionCategoria.' + categoriaValorSeleccionada).style.display = 'flex'
+    document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'flex'
 }
 
 function acomodarNombrePreset() {
-    const nombrePreset = categoriaPresets.todos[idPresetActivo].nombre
+    const nombrePreset = categoriaPresets.todos[menu.idPresetActivo].nombre
     document.getElementById('nombrePreset').innerHTML = nombrePreset
-    const presetActivo = document.getElementById('preset-' + idPresetActivo)
+    const presetActivo = document.getElementById('preset-' + menu.idPresetActivo)
 
     const modificadorPresetInput = document.getElementById('nombrePresetActivo')
     if (modificadorPresetInput) {
@@ -611,15 +697,168 @@ function acomodarNombrePreset() {
         presetActivo.querySelector('.nombrePreset').innerHTML = nombrePreset
     }
 }
-
-agregarValoresTrazo()
-actualizarValoresHtml()
-renderizar(categoriaPresets.todos[idPresetActivo])
-acomodarNombrePreset()
-acomodarDisplaysNone()
-
 function mostrarCategoriaValorCorrecta(categoria) {
-    document.querySelector('.seccionCategoria.' + categoriaValorSeleccionada).style.display = 'none'
-    categoriaValorSeleccionada = categoria
-    document.querySelector('.seccionCategoria.' + categoriaValorSeleccionada).style.display = 'flex'
+    document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'none'
+    menu.categoriaValorSeleccionada = categoria
+    document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'flex'
+}
+//#endregion
+
+
+
+function mostrarSubCategoriaPreset(subCategoria) {
+    if (subCategoria === 'todos' || menu.subCategoriaHerramientaActiva === 'todos') {
+        const displayGeneral = subCategoria === 'todos' ? 'flex' : 'none'
+        const listaSubCategorias = Object.keys(categoriaPresets[menu.categoriaHerramientaActiva])
+        for (const actual of listaSubCategorias) {
+            if (actual === 'todos')
+                continue
+            document.querySelector('.subCategoriaPreset.' + menu.categoriaHerramientaActiva + '.' + actual).style.display = displayGeneral
+        }
+        if (subCategoria !== 'todos')
+            document.querySelector('.subCategoriaPreset.' + menu.categoriaHerramientaActiva + '.' + subCategoria).style.display = 'flex'
+
+    } else {
+        document.querySelector('.subCategoriaPreset.' + menu.categoriaHerramientaActiva + '.' + menu.subCategoriaHerramientaActiva).style.display = 'none'
+        document.querySelector('.subCategoriaPreset.' + menu.categoriaHerramientaActiva + '.' + subCategoria).style.display = 'flex'
+    }
+}
+
+
+function cambiarHerramientaActiva(categoriaHerramientaActiva) {
+    if (!menu.tiposHerramientas.includes(categoriaHerramientaActiva)) return
+    const desplegable = document.getElementById('categoriasHerramienta')
+    if (desplegable.classList.contains('plegado'))
+        desplegable.querySelector('button.boton').onclick()
+    console.log(menu.categoriaHerramientaActiva)
+    document.querySelector('.categoriaPreset.' + menu.categoriaHerramientaActiva).style.display = "none"
+    document.querySelector('.categoriaPreset.' + categoriaHerramientaActiva).style.display = "flex"
+    document.querySelector('.categoriaPresetBotones.' + menu.categoriaHerramientaActiva).style.display = "none"
+    document.querySelector('.categoriaPresetBotones.' + categoriaHerramientaActiva).style.display = "flex"
+    document.getElementById('nombreCantidadCategoriaActual').innerHTML = categoriaHerramientaActiva.slice(0, 1).toUpperCase() + categoriaHerramientaActiva.slice(1) + ' (' + categoriaPresets[categoriaHerramientaActiva].todos.length + ')'
+    menu.categoriaHerramientaActiva = categoriaHerramientaActiva
+    cambiarSubCategoriaHerramientaActiva('todos')
+}
+
+
+function cambiarSubCategoriaHerramientaActiva(subCategoria) {
+    plegar('configuracionPreset');
+    mostrarSubCategoriaPreset(subCategoria)
+    menu.subCategoriaHerramientaActiva = subCategoria
+    document.getElementById('nombreCantidadSubCategoriaActual').innerHTML = subCategoria.slice(0, 1).toUpperCase() + subCategoria.slice(1) + ' (' + categoriaPresets[menu.categoriaHerramientaActiva][subCategoria].length + ')'
+    cambiarPresetActivo(categoriaPresets[menu.categoriaHerramientaActiva][subCategoria][0].id)
+    document.getElementById('listaPresets').querySelector('.lista').onscroll()
+}
+
+function cambiarPresetActivo(id) {
+    plegar('configuracionPreset');
+    menu.cambiarPresetActivo(id);
+    actualizarValoresHtml()
+}
+
+class listaConLienzoSimple {
+    constructor({ lista, categorias = [], funcionRenderizar }) {
+        this.lista = lista //objeto html
+        this.categorias = categorias //lista de clases , en orden en que estan en la lista html
+        this.funcionRenderizar = funcionRenderizar //funcion que reciba el  lienzo y el id o cual sea el identificador , el ultimo debe ser el elemento listado
+        this.elementosRenderizados = [] // elementos renderizados , para identificar que borrar o re dibujar o no tocar
+        this.elementosVisibles = [] // elementos visibles , para 
+    }
+
+    obtenerElementosActuales() {
+        let contenedoresBuscar = [this.lista]
+        for (const actual of this.categorias) {
+            const nivelFinal = actual === this.categorias[this.categorias.length - 1]
+            const encontrados = []
+
+            for (const contenedor of contenedoresBuscar) {
+                const elementosEncontrados = contenedor.getElementsByClassName(actual)
+                for (const encontrado of elementosEncontrados) {
+                    if (encontrado.style.display !== 'none' && encontrado.style.display !== '' || nivelFinal)
+                        encontrados.push(encontrado)
+                }
+            }
+            contenedoresBuscar = encontrados
+        }
+
+        return contenedoresBuscar
+    }
+    obtenerElementosVisibles() {
+        const listaElementosVisibles = this.obtenerElementosActuales()
+        const tamanioElemento = listaElementosVisibles[0].getBoundingClientRect()
+        const tamanioLista = this.lista.getBoundingClientRect()
+
+        const capacidadElementosVisibles = Math.round(tamanioLista.height / tamanioElemento.height)
+        const elementosTapados = Math.floor(this.lista.scrollTop / tamanioElemento.height)
+
+        if (capacidadElementosVisibles > listaElementosVisibles.length) {
+            this.elementosVisibles = listaElementosVisibles
+        } else {
+            const elementosVisibles = []
+            const limite =
+                Math.min(
+                    elementosTapados + capacidadElementosVisibles + 2,
+                    listaElementosVisibles.length
+                )
+            for (let i = elementosTapados; i < limite; i++) {
+                elementosVisibles.push(listaElementosVisibles[i])
+            }
+            this.elementosVisibles = elementosVisibles
+        }
+
+        return tamanioLista
+    }
+    renderizarLista() {
+        const tamanioLista = this.obtenerElementosVisibles()
+        const elementosRenderizar = []
+        const elementosRenderizados = []
+        for (const actual of this.elementosVisibles) {
+            const indice = this.elementosRenderizados.indexOf(actual)
+            if (indice < 0) {
+                elementosRenderizar.push(actual)
+            } else {
+                elementosRenderizados.push(this.elementosRenderizados.splice(indice, 1)[0])
+            }
+        }
+
+        for (const elemento of this.elementosRenderizados)
+            this.limpiarElemento(elemento)
+
+        for (const elemento of elementosRenderizar) {
+            this.renderizarElemento(elemento, tamanioLista)
+            elementosRenderizados.push(elemento)
+        }
+
+        this.elementosRenderizados = elementosRenderizados;
+    }
+
+    renderizarElemento(elemento, tamanio) {
+        const canvasAgregar = document.createElement('canvas')
+        canvasAgregar.height = tamanio.height
+        canvasAgregar.width = tamanio.width
+        elemento.querySelector('.contenedorCanvas').append(canvasAgregar)
+        this.funcionRenderizar(elemento.dataset.identificador, canvasAgregar)
+    }
+
+    limpiarElemento(elemento) {
+        elemento.querySelector('.contenedorCanvas').querySelector('canvas').remove()
+    }
+
+    limpiarElementos() {
+        for (const actual of this.elementosRenderizados) {
+            this.limpiarElemento(actual)
+        }
+        this.elementosRenderizados = []
+        this.elementosVisibles = []
+    }
+}
+
+const listasConLienzo = {
+    listaPresets: new listaConLienzoSimple({
+        lista: document.getElementById('listaPresets').querySelector('.lista'),
+        categorias: ['categoriaPreset', 'subCategoriaPreset', 'preset'],
+        funcionRenderizar: (identificador, canvas) => {
+            renderizarPreVisualizacionPreset(categoriaPresets.todos[identificador], canvas)
+        }
+    })
 }

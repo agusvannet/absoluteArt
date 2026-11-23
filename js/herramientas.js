@@ -818,19 +818,29 @@ pintor.cargarCategorias([
 ]);
 
 const herramientas = [
+    //#region sellos
+    { clase: 'selloCircular', parametros: { nombre: 'selloCircular', categoria: pintor.obtenerCategoria('sello') } },
+    { clase: 'selloCuadrado', parametros: { nombre: 'selloCuadrado', categoria: pintor.obtenerCategoria('sello') } },
+    { clase: 'selloCaligrafia', parametros: { nombre: 'selloCaligrafia', categoria: pintor.obtenerCategoria('sello') } },
+    { clase: 'selloTest', parametros: { nombre: 'selloTest', categoria: pintor.obtenerCategoria('sello') } },
+    { clase: 'cuadradoDobleColor', parametros: { nombre: 'cuadradoDobleColor', categoria: pintor.obtenerCategoria('sello') } },
+    //#endregion
+    //#region pinceles 
+    { clase: 'pincelBarato', parametros: { nombre: 'pincelBarato', categoria: pintor.obtenerCategoria('pinceles'), trayectoMuyLargo: 4000 } },
+    { clase: 'pincelSellos', parametros: { nombre: 'pincelSellos', categoria: pintor.obtenerCategoria('pinceles'), trayectoMuyLargo: 4000 } },
+    //#endregion
+    //#region figuras simples
     { clase: 'lineaSimple', parametros: { nombre: 'lineaSimple', categoria: pintor.obtenerCategoria('figuras') } },
     { clase: 'rectanguloSimple', parametros: { nombre: 'rectanguloSimple', categoria: pintor.obtenerCategoria('figuras') } },
     { clase: 'elipseSimple', parametros: { nombre: 'elipseSimple', categoria: pintor.obtenerCategoria('figuras') } },
     { clase: 'circuloSimple', parametros: { nombre: 'circuloSimple', categoria: pintor.obtenerCategoria('figuras') } },
-    { clase: 'poligonoSimple', parametros: { nombre: 'poligonoSimple', categoria: pintor.obtenerCategoria('figuras') } },
-    { clase: 'selloCuadrado', parametros: { nombre: 'selloCuadrado', categoria: pintor.obtenerCategoria('sello') } },
-    { clase: 'cuadradoDobleColor', parametros: { nombre: 'cuadradoDobleColor', categoria: pintor.obtenerCategoria('sello') } },
-    { clase: 'selloCaligrafia', parametros: { nombre: 'selloCaligrafia', categoria: pintor.obtenerCategoria('sello') } },
-    { clase: 'selloTest', parametros: { nombre: 'selloTest', categoria: pintor.obtenerCategoria('sello') } },
-    { clase: 'selloCircular', parametros: { nombre: 'selloCircular', categoria: pintor.obtenerCategoria('sello') } },
-    { clase: 'pincelBarato', parametros: { nombre: 'pincelBarato', categoria: pintor.obtenerCategoria('pinceles'), trayectoMuyLargo: 4000 } },
-    { clase: 'pincelSellos', parametros: { nombre: 'pincelSellos', categoria: pintor.obtenerCategoria('pinceles'), trayectoMuyLargo: 4000 } },
+    //#endregion
+    //#region editores de imagen
     { clase: 'baldeSimple', parametros: { nombre: 'baldeSimple', categoria: pintor.obtenerCategoria('mutacionColor') } },
+    //#endregion
+    //#region figurasSellos
+    { clase: 'poligonoSimple', parametros: { nombre: 'poligonoSimple', categoria: pintor.obtenerCategoria('figuras') } },
+
     {
         clase: 'figuraSellos', parametros: {
             nombre: 'cruzSellos', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
@@ -937,6 +947,8 @@ const herramientas = [
                 { x: 0.4, y: 0.4 }]]
         }
     },
+    //#endregion
+
 ]
 
 pintor.cargarHerramientas(herramientas)

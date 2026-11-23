@@ -493,7 +493,6 @@ class trazo {
         motorPincel = 'pincelSellos',
     }) {
         //#region datos
-
         //#region datos variados
         this.trayectos = trayectos;
         this.puntoInicial = puntoInicial;
@@ -522,7 +521,6 @@ class trazo {
         this.anchoInicial = anchoInicial;
         this.altoInicial = altoInicial;
         //#endregion
-
         //#region tolerancia
         this.toleranciaCanal = {}
         if (!toleranciaCanal.rgb)
@@ -571,8 +569,13 @@ class trazo {
             if (typeof (inicioFin[valor]) !== 'object')
                 inicioFin[valor] = {}
 
-            let valPred = valor !== 'rotacion' && valor !== 'h' ? 1 : 0
             this.inicioFin[valor] = {}
+            let valPred = 1
+            if (valor === 'rotacion' || valor === 'h') {
+                valPred = 0
+                this.inicioFin[valor].multiplicarValor = inicioFin[valor].multiplicarValor !== undefined ? inicioFin[valor].multiplicarValor : true
+                this.inicioFin[valor].caminoCorto = inicioFin[valor].caminoCorto !== undefined ? inicioFin[valor].caminoCorto : false
+            }
             this.inicioFin[valor].inicio = inicioFin[valor].inicio !== undefined ? inicioFin[valor].inicio : valPred
             this.inicioFin[valor].fin = inicioFin[valor].fin !== undefined ? inicioFin[valor].fin : valPred
         }
@@ -1261,12 +1264,15 @@ class trazo {
 
                     alpha = this.inicioFin.alpha.inicio + valorAlcanzado * (1 - this.inicioFin.alpha.inicio)
                     grosor = this.inicioFin.grosor.inicio + valorAlcanzado * (1 - this.inicioFin.grosor.inicio)
-                    rotacion = (this.inicioFin.rotacion.inicio * (1 - valorAlcanzado)) % 1
                     ancho = this.inicioFin.ancho.inicio + valorAlcanzado * (1 - this.inicioFin.ancho.inicio)
                     alto = this.inicioFin.alto.inicio + valorAlcanzado * (1 - this.inicioFin.alto.inicio)
-                    h = (this.inicioFin.h.inicio * (1 - valorAlcanzado)) % 1
                     s = this.inicioFin.s.inicio + valorAlcanzado * (1 - this.inicioFin.s.inicio)
                     v = this.inicioFin.v.inicio + valorAlcanzado * (1 - this.inicioFin.v.inicio)
+
+                    const tonoTotal = (this.inicioFin.h.inicio * (1 - valorAlcanzado)) % 1
+                    h = tonoTotal > 1 ? tonoTotal % 1 : tonoTotal
+                    const rotacionTotal = (this.inicioFin.rotacion.inicio * (1 - valorAlcanzado))
+                    rotacion = rotacionTotal > 1 ? rotacionTotal % 1 : rotacionTotal
                 }
             } else if (i >= inicioPuntosFin) {
                 if (i === puntos.length - 1) {
@@ -1286,12 +1292,15 @@ class trazo {
 
                     alpha = this.inicioFin.alpha.fin + valorAlcanzado * (1 - this.inicioFin.alpha.fin)
                     grosor = this.inicioFin.grosor.fin + valorAlcanzado * (1 - this.inicioFin.grosor.fin)
-                    rotacion = (this.inicioFin.rotacion.fin * (1 - valorAlcanzado)) % 1
                     ancho = this.inicioFin.ancho.fin + valorAlcanzado * (1 - this.inicioFin.ancho.fin)
                     alto = this.inicioFin.alto.fin + valorAlcanzado * (1 - this.inicioFin.alto.fin)
-                    h = (this.inicioFin.h.fin * (1 - valorAlcanzado)) % 1
                     s = this.inicioFin.s.fin + valorAlcanzado * (1 - this.inicioFin.s.fin)
                     v = this.inicioFin.v.fin + valorAlcanzado * (1 - this.inicioFin.v.fin)
+
+                    const tonoTotal = (this.inicioFin.h.fin * (1 - valorAlcanzado)) % 1
+                    h = tonoTotal > 1 ? tonoTotal % 1 : tonoTotal
+                    const rotacionTotal = (this.inicioFin.rotacion.fin * (1 - valorAlcanzado))
+                    rotacion = rotacionTotal > 1 ? rotacionTotal % 1 : rotacionTotal
                 }
             }
             if (inicioCalcular <= i && i < finCalcular) {

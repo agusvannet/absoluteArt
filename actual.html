@@ -34,10 +34,9 @@
             const confPreset = document.getElementById('configuracionPreset')
             if(plegarDesplegar('categoriasHerramienta')){
                 confPreset.classList.add('alejado')
-                console.log('u')
+                
             }else{
                 confPreset.classList.remove('alejado')
-                console.log('ua')
             }
             ">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
@@ -45,25 +44,35 @@
 
         <div class=" contenido sombreadoGeneral">
             <div class="seccionCategoriasHerramienta">
-                <button class="categoriaHerramienta boton">
-                    <img src="/interfaz/imagenes/pincelNaranja.png" alt="">
-                    Personalizado
-                </button>
-                <button class="categoriaHerramienta boton">
-                    <img src="/interfaz/imagenes/pincelNaranja.png" alt="">
-                    Todos
-                </button>
+                <div id="listaSubCategoriasPreset">
+                </div>
+
+
+                <div class="desplegable plegado" id="configuracionGeneralPresets">
+                    <div class=" contenido sombreadoGeneral">
+                    </div>
+                    <button class="boton sombreadoGeneral" type="button"
+                        onclick="plegarDesplegar('configuracionGeneralPresets')">
+                        <img src="/interfaz/imagenes/flechita.svg" alt="">
+                    </button>
+
+
+                </div>
+
             </div>
             <div class="seccionHerramientasCategoria">
                 <div class="cabezeraCategoria">
-                    pinceles (0)
+                    <div class="nombreYcantidadCategoriaActual">
+                        <p id="nombreCantidadCategoriaActual">difuminar (234)</p>
+                        <p id="nombreCantidadSubCategoriaActual">difuminar (444)</p>
+                    </div>
                     <input type="text" name="" id="buscadorPresets" placeholder="Buscador...">
                 </div>
 
 
                 <div id="listaPresets">
 
-                    <div class="lista">
+                    <div class="lista" onscroll="listasConLienzo.listaPresets.renderizarLista()">
 
                     </div>
 
@@ -76,14 +85,14 @@
 
     <div class="desplegable desplegado" id="seleccionHerramientas">
         <div class=" contenido sombreadoGeneral">
-            <div class="herramienta" onclick="cambiarTipoHerramienta('cursor')"> cursor </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('pincel')"> pincel </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('borrador')"> borrador </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('figura')"> figura </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('recorte')"> recorte </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('balde')"> balde </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('lazo')"> lazo </div>
-            <div class="herramienta" onclick="cambiarTipoHerramienta('difuminar')"> difuminar </div>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('cursor')"> cursor </button>
+            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('pinceles')"> pincel </button>
+            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borrador')"> borrador </button>
+            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('figuras')"> figura </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('recorte')"> recorte </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('balde')"> balde </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('lazo')"> lazo </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')"> difuminar </button>
         </div>
         <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('seleccionHerramientas')">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
@@ -95,7 +104,7 @@
             <div class="preVisualizacionPreset">
 
                 <div class="preset" id="previsualizacionPresetActual">
-                    
+
                     <div class="presentacion" id="presentacionPresetActual">
                         <canvas width="1" height="1"></canvas>
                         <div id="nombrePreset">preset</div>
@@ -155,7 +164,8 @@
     <script src="/js/presets.js"></script>
 
     <script src="/interfaz/js/gestionMenu.js"></script>
-    <script src="/interfaz/js/interfaz.js"></script>
+    <script src="/interfaz/js/interfaz.js"></script>.js
+    <script src="/interfaz/js/inicializarInterfaz.js"></script>
 </body>
 
 </html>

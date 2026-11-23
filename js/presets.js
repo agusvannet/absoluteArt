@@ -1,6 +1,6 @@
 const pi = 3.141592;
 class preset {
-    constructor({ trazo, nombre = ('herramienta ' + categoria + ' ' + 'id '), categoria, subCategoria, clonado = false }) {
+    constructor({ trazo, categoria, subCategoria, clonado = false, nombre = ('preset ' + preset.contadorPresets) }) {
         this.trazo = trazo;
         this.id = preset.contadorPresets;
         this.nombre = nombre;
@@ -155,7 +155,7 @@ const categoriaPresets = {
 }
 const respaldosPreset = [] // mismos elementos pero inmutables , para poder restablecer estados
 
-function agregarPreset({ trazoPreset, nombre = 'generico', categoria = trazoPreset.herramienta, subCategoria = 'generico' }) {
+function agregarPreset({ trazoPreset, nombre, categoria = trazoPreset.herramienta, subCategoria = 'generico' }) {
     if (!categoriaPresets[categoria])
         categoriaPresets[categoria] = {}
 
@@ -185,39 +185,175 @@ function agregarPreset({ trazoPreset, nombre = 'generico', categoria = trazoPres
     return nuevoPreset
 }
 
-const figurasDibujar = ['cruzSellos', 'crepperSello', 'rectanguloSello', 'romboSello', 'estrellaSellos', 'lineaSello']
-const modosDibujo = ['normal', 'borrar']
-for (const figura of figurasDibujar) {
-    agregarPreset({
-        nombre: 'figura ',
-        categoria: 'figuras',
-        subCategoria: sello.nombre,
-        trazoPreset: new trazo({
-            herramienta: figura,
-            separacion: .2,
-            grosor: 20,
-        })
-    })
+const figurasDibujar = ['romboSello', 'cruzSellos', 'crepperSello', 'lineaSello']
+const modosDibujos = ['normal', 'borrar']
+const grosores = [10, 15, 25]
+const separacioes = [0.1, .5, 1,]
+
+const sellos = pintor.obtenerCategoria('sello').herramientas
+
+for (const separacion of separacioes) {
+    for (const sello of sellos) {
+        for (const figura of figurasDibujar) {
+            agregarPreset({
+                categoria: 'figuras',
+                subCategoria: figura,
+                trazoPreset: new trazo({
+                    herramienta: figura,
+                    sello: sello.nombre,
+                    grosor: 20,
+                    separacion,
+                })
+            })
+
+            agregarPreset({
+                categoria: 'figuras',
+                subCategoria: figura,
+                trazoPreset: new trazo({
+                    herramienta: figura,
+                    sello: sello.nombre,
+                    grosor: 20,
+                    separacion,
+                    redondearFigura: true,
+                    suavizadoCiclico: true,
+                    puntosSuavizado: 10,
+                    suavizado: {
+                        x: 1,
+                        y: 1,
+                    }
+                })
+            })
+        }
+        for (const modoDibujo of modosDibujos) {
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    seguirRotacionTrayecto: 1,
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    inicioFin: {
+                        duracion: {
+                            inicio: 22,
+                            fin: 22,
+                        },
+                        grosor: {
+                            inicio: 0,
+                            fin: 0,
+                        },
+                    },
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    inicioFin: {
+                        duracion: {
+                            inicio: 6,
+                            fin: 6,
+                        },
+
+                        h: {
+                            inicio: 0.12,
+                            fin: 0.12,
+                        },
+                    },
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    inicioFin: {
+                        duracion: {
+                            inicio: 12,
+                            fin: 12,
+                        },
+                        s: {
+                            inicio: 0,
+                            fin: 0,
+                        },
+                    },
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    inicioFin: {
+                        duracion: {
+                            inicio: 12,
+                            fin: 12,
+                        },
+                        v: {
+                            inicio: 0,
+                            fin: 0,
+                        },
+                    },
+                })
+            })
+            agregarPreset({
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                subCategoria: sello.nombre,
+                trazoPreset: new trazo({
+                    herramienta: 'pincelSellos',
+                    sello: sello.nombre,
+                    modoDibujo,
+                    grosor: 20,
+                    separacion,
+                    inicioFin: {
+                        duracion: {
+                            inicio: 24,
+                            fin: 24,
+                        },
+                        rotacion: {
+                            inicio: 1,
+                            fin: 1,
+                        },
+                    },
+                })
+            })
+        }
+    }
 }
-agregarPreset({
-    nombre: 'pincel ',
-    categoria: 'pinceles',
-    subCategoria: sello.nombre,
-    trazoPreset: new trazo({
-        herramienta: 'pincelSellos',
-        separacion: .0,
-        grosor: 20,
-        flujo: .25,
-    })
-})
-agregarPreset({
-    nombre: 'pincel ',
-    categoria: 'pinceles',
-    subCategoria: sello.nombre,
-    trazoPreset: new trazo({
-        herramienta: 'pincelBarato',
-        separacion: .0,
-        grosor: 20,
-        flujo: .25,
-    })
-})
