@@ -45,6 +45,7 @@
         <div class=" contenido sombreadoGeneral">
             <div class="seccionCategoriasHerramienta">
                 <div id="listaSubCategoriasPreset">
+                    <div class="lista" onscroll="listas.listaSubCategPreset.onscroll()"></div>
                 </div>
 
 
@@ -71,13 +72,9 @@
 
 
                 <div id="listaPresets">
-
-                    <div class="lista" onscroll="listasConLienzo.listaPresets.renderizarLista()">
+                    <div class="lista" onscroll="listas.listaPresets.onscroll()">
 
                     </div>
-
-
-
                 </div>
             </div>
         </div>
@@ -165,6 +162,7 @@
 
     <script src="/interfaz/js/gestionMenu.js"></script>
     <script src="/interfaz/js/interfaz.js"></script>.js
+    <script src="/interfaz/js/listas.js"></script>.js
     <script src="/interfaz/js/inicializarInterfaz.js"></script>
 </body>
 

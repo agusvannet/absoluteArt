@@ -23,7 +23,7 @@ class preset {
     }
     static contadorPresets = 0;
 
-    static rgbaGeneralPresets = [{ r: 255, g: 155, b: 0, a: 1 }, { r: 0, g: 255, b: 255, a: 1 }]
+    static rgbaGeneralPresets = [{ r: 255, g: 162, b: 0, a: 1 }, { r: 0, g: 255, b: 255, a: 1 }]
     static rgbaFondoBorrar = { r: 0, g: 0, b: 0, a: 1 }
     static maximoGrosorRenderizar = 50
 
@@ -185,10 +185,10 @@ function agregarPreset({ trazoPreset, nombre, categoria = trazoPreset.herramient
     return nuevoPreset
 }
 
-const figurasDibujar = ['romboSello', 'cruzSellos', 'crepperSello', 'lineaSello']
+const figurasDibujar = pintor.obtenerCategoria('figurasSello').herramientas
 const modosDibujos = ['normal', 'borrar']
-const grosores = [10, 15, 25]
-const separacioes = [0.1, .5, 1,]
+const grosor = 20
+const separacioes = [0.1, 1,]
 
 const sellos = pintor.obtenerCategoria('sello').herramientas
 
@@ -197,22 +197,22 @@ for (const separacion of separacioes) {
         for (const figura of figurasDibujar) {
             agregarPreset({
                 categoria: 'figuras',
-                subCategoria: figura,
+                subCategoria: figura.nombre,
                 trazoPreset: new trazo({
-                    herramienta: figura,
+                    herramienta: figura.nombre,
                     sello: sello.nombre,
-                    grosor: 20,
+                    grosor,
                     separacion,
                 })
             })
 
             agregarPreset({
                 categoria: 'figuras',
-                subCategoria: figura,
+                subCategoria: figura.nombre,
                 trazoPreset: new trazo({
-                    herramienta: figura,
+                    herramienta: figura.nombre,
                     sello: sello.nombre,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     redondearFigura: true,
                     suavizadoCiclico: true,
@@ -232,7 +232,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion
                 })
             })
@@ -243,7 +243,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     seguirRotacionTrayecto: 1,
                 })
@@ -255,7 +255,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     inicioFin: {
                         duracion: {
@@ -276,7 +276,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     inicioFin: {
                         duracion: {
@@ -298,7 +298,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     inicioFin: {
                         duracion: {
@@ -319,7 +319,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     inicioFin: {
                         duracion: {
@@ -340,7 +340,7 @@ for (const separacion of separacioes) {
                     herramienta: 'pincelSellos',
                     sello: sello.nombre,
                     modoDibujo,
-                    grosor: 20,
+                    grosor,
                     separacion,
                     inicioFin: {
                         duracion: {
@@ -357,3 +357,21 @@ for (const separacion of separacioes) {
         }
     }
 }
+
+agregarPreset({
+    categoria: 'pinceles',
+    subCategoria: 'porAhi',
+    trazoPreset: new trazo({
+        herramienta: 'pincelSellos',
+        inicioFin: {
+            duracion: {
+                inicio: 24,
+                fin: 24,
+            },
+            rotacion: {
+                inicio: 1,
+                fin: 1,
+            },
+        },
+    })
+})

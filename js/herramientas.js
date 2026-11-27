@@ -843,45 +843,49 @@ const herramientas = [
 
     {
         clase: 'figuraSellos', parametros: {
-            nombre: 'cruzSellos', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'cruz', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0, y: 0 },
                 { x: 1, y: 1 }],
                 [{ x: 1, y: 0 },
                 { x: 0, y: 1 }]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'trianguloSellos', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'triangulo', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0, y: 1 },
                 { x: 1, y: 1 },
                 { x: 0.5, y: 0 },
                 { x: 0, y: 1 },]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'rectanguloSello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'trianguloRectangulo', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[{ x: 0, y: 1 },
+                { x: 1, y: 1 },
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },]]
+        }
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'rectangulo', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0, y: 0 },
                 { x: 0, y: 1 },
                 { x: 1, y: 1 },
                 { x: 1, y: 0 },
                 { x: 0, y: 0 },]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'romboSello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'rombo', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0.5, y: 0 },
                 { x: 1, y: 0.5 },
                 { x: 0.5, y: 1 },
                 { x: 0, y: 0.5 },
                 { x: 0.5, y: 0 },]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'pentagonoSello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'pentagono', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0.8, y: 1 },
                 { x: 0.2, y: 1 },
                 { x: 0, y: 0.4 },
@@ -889,10 +893,39 @@ const herramientas = [
                 { x: 1, y: 0.4 },
                 { x: 0.8, y: 1 },]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'estrellaSellos', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'hexagono', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[
+                    { x: 0.5, y: 0 },
+                    { x: 1, y: 0.25 },
+                    { x: 1, y: 0.75 },
+                    { x: 0.5, y: 1 },
+                    { x: 0, y: 0.75 },
+                    { x: 0, y: 0.25 },
+                    { x: 0.5, y: 0 },
+
+                ]]
+        }
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'octagono', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[
+                    { x: 0.25, y: 0 },
+                    { x: 0.75, y: 0 },
+                    { x: 1, y: 0.25 },
+                    { x: 1, y: 0.75 },
+                    { x: 0.75, y: 1 },
+                    { x: 0.25, y: 1 },
+                    { x: 0, y: 0.75 },
+                    { x: 0, y: 0.25 },
+                    { x: 0.25, y: 0 },
+
+                ]]
+        }
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'pentagrama', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0.500, y: 0.000 },
                 { x: 0.618, y: 0.363 },
                 { x: 0.976, y: 0.363 },
@@ -906,17 +939,15 @@ const herramientas = [
                 { x: 0.500, y: 0.000 },
                 ]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'lineaSello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'linea', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0, y: 0 },
                 { x: 1, y: 1 }]]
         }
-    },
-    {
+    }, {
         clase: 'figuraSellos', parametros: {
-            nombre: 'crepperSello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+            nombre: 'crepper', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
                 [[{ x: 0, y: 0 },
                 { x: 1, y: 0 },
                 { x: 1, y: 1 },
@@ -946,7 +977,73 @@ const herramientas = [
                 { x: 0.4, y: 0.5 },
                 { x: 0.4, y: 0.4 }]]
         }
-    },
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'destello', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[
+                    { x: 0.5, y: 0 },
+
+                    { x: 0.5, y: 0 },
+
+                    { x: 0.625, y: 0.375 },
+
+                    { x: 1, y: 0.5 },
+
+                    { x: 0.625, y: 0.625 },
+
+                    { x: 0.5, y: 1 },
+
+                    { x: 0.375, y: 0.625 },
+
+                    { x: 0, y: 0.5 },
+
+                    { x: 0.375, y: 0.375 },
+
+                    { x: 0.5, y: 0 },
+
+                ]]
+        }
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'hexagrama', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[
+                    { x: 0.5, y: 0 },
+                    { x: 0.68, y: 0.25 },
+                    { x: 1, y: 0.25 },
+                    { x: 0.84, y: .5 },
+                    { x: 1, y: 0.75 },
+                    { x: 0.68, y: 0.75 },
+                    { x: 0.5, y: 1 },
+                    { x: 0.32, y: 0.75 },
+                    { x: 0, y: 0.75 },
+                    { x: 0.16, y: 0.5 },
+                    { x: 0, y: 0.25 },
+                    { x: 0.32, y: 0.25 },
+                    { x: 0.5, y: 0 },
+
+                ]]
+        }
+    }, {
+        clase: 'figuraSellos', parametros: {
+            nombre: 'relampago', categoria: pintor.obtenerCategoria('figurasSello'), verticesFigura:
+                [[
+                    { x: 1, y: 1 },
+                    { x: 0.47, y: 0.69 },
+                    { x: 0.56, y: 0.64 },
+                    { x: 0.24, y: 0.45 },
+                    { x: 0.35, y: 0.39 },
+                    { x: 0, y: 0.19 },
+                    { x: 0.391, y: 0 },
+                    { x: 0.59, y: 0.28 },
+                    { x: 0.52, y: 0.32 },
+                    { x: 0.76, y: 0.55 },
+                    { x: 0.68, y: 0.59 },
+                    { x: 1, y: 1 },
+
+                ]]
+        }
+    }, 
+    
     //#endregion
 
 ]

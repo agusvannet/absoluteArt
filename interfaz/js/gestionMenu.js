@@ -46,7 +46,7 @@ class valorTrazoIndividual extends valorTrazo {
 
         accion = () => { console.log('accion no agregada') },
 
-        funcionRenderizar = () => { console.log('funcion renderizar no agregada') }
+        funcionRenderizar = () => { console.trace('funcion renderizar no agregada') }
     }) {
         super(categoria, nombre, nombreCompleto, tipoValor)
 
@@ -71,7 +71,7 @@ class valorTrazoIndividual extends valorTrazo {
 const menu = {
     tiposHerramientas: ['pinceles'],
     tiposCategoriasValor: [],
-    categoriaHerramientaActiva: 'pinceles',
+    categoriaHerramientaActiva: 'figuras',
     subCategoriaHerramientaActiva: 'todos',
     idPresetActivo: 0,
     categoriaValorSeleccionada: 'basico',
@@ -342,13 +342,15 @@ function agregarValoresTrazo() {
             preVisualizable: true,
             funcionRenderizar: (lienzo, elemento) => {
                 lienzo.limpiar()
+                const padding = Math.round(window.innerHeight / 1080 * 5);
                 pintor.obtenerHerramienta(elemento).usar({
                     x: lienzo.largo / 2,
                     y: lienzo.alto / 2,
-                    grosor: lienzo.alto,
+                    grosor: lienzo.alto - padding,
                     rgb: preset.rgbaGeneralPresets,
                     a: 1,
-                    lienzo
+                    lienzo,
+
                 })
             }
         })
@@ -374,14 +376,15 @@ function agregarValoresTrazo() {
 
             funcionRenderizar: (lienzo, elemento) => {
                 lienzo.limpiar()
-                const grosor = 4;
+                const grosor = Math.round(window.innerHeight / 1080 * 6);
                 const trazoDibujar = new trazo({
                     herramienta: elemento,
                     motorPincel: 'pincelBarato',
                     separacion: .0,
                     grosor,
                     rgba: preset.rgbaGeneralPresets,
-                    trayectos: [[new cordenada(grosor, grosor), new cordenada(lienzo.largo - grosor, lienzo.alto - grosor)]]
+                    puntoInicial: new cordenada(grosor, grosor),
+                    trayectos: [[new cordenada(0, 0), new cordenada(lienzo.largo - grosor * 2, lienzo.alto - grosor * 2)]]
                 })
                 pintor.dibujar({ lienzoDibujar: lienzo, trazo: trazoDibujar, prepararSello: true })
             }

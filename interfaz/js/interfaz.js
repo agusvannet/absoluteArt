@@ -48,7 +48,7 @@ function agregarCarpetaBotonesCategoriaPreset(subCategoria, categoria) {
 }
 
 function agregarCarpetasBotoncategoriaPreset(categoria) {
-    let ubicacionBoton = document.getElementById('listaSubCategoriasPreset')
+    let ubicacionBoton = document.getElementById('listaSubCategoriasPreset').querySelector('.lista')
     if (!ubicacionBoton.querySelector('.categoriaPresetBotones.' + categoria)) {
         if (!menu.tiposHerramientas.includes(categoria))
             menu.tiposHerramientas.push(categoria)
@@ -61,7 +61,7 @@ function agregarCarpetasBotoncategoriaPreset(categoria) {
 }
 
 function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
-    let ubicacion = document.getElementById('listaSubCategoriasPreset')
+    let ubicacion = document.getElementById('listaSubCategoriasPreset').querySelector('.lista')
     if (ubicacion.querySelector('#botonSubCategoriaHerramienta' + subCategoria + categoria))
         return
 
@@ -72,12 +72,12 @@ function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
     ubicacion = ubicacion.querySelector('.categoriaPresetBotones.' + categoria)
 
     ubicacion.insertAdjacentHTML('beforeend', `
-        <button button type="button" class="categoriaHerramienta" id="botonSubCategoriaHerramienta${subCategoria + categoria}" 
+        <button button type="button" data-identificador="${subCategoria}" class="categoriaHerramienta" id="botonSubCategoriaHerramienta${subCategoria + categoria}" 
             onclick="
                 cambiarSubCategoriaHerramientaActiva('${subCategoria}')
-                document.getElementById('listaPresets').querySelector('.lista').onscroll()
+                listas.listaPresets.onscroll()
                 ">
-            <img src="/interfaz/imagenes/pincelNaranja.png" alt="">
+                <div class="contenedorCanvas"></div>
             <p>${subCategoria}</p>
         </button>
     `);
@@ -127,7 +127,6 @@ function renderizarPreVisualizacionPreset(presRend, canvas) {
 
 for (const preset of categoriaPresets.todos) {
     agregarPresetHtml(preset)
-    //renderizarPreVisualizacionPreset(preset)
 }
 
 const renderizar = (preset) => {
@@ -139,9 +138,10 @@ const renderizar = (preset) => {
         paddingVertical: 45,
     })
 }
+
 //#region cosas de configurar el trazo
 const carpetasValoresTrazo = {}
-
+//#region clases
 class carpetaValor {
     constructor(valorProcedencia, carpeta, nombre, valorActual) {
         this.valorProcedencia = valorProcedencia;
@@ -307,11 +307,15 @@ class carpetaConjunto {
     }
     actualizarNumerosHtml() {
         for (const actual of this.carpetasHijas) {
-            actual.actualizarNumerosHtml();
+            if (actual.valorProcedencia.tipoValor === 'numero')
+                actual.actualizarNumerosHtml();
         }
     }
 }
 
+//#endregion
+
+//#region modificacion Html
 function agregarValorAccion(ubicacion, valor, antesDespues = 'afterbegin') {
     ubicacion.insertAdjacentHTML(antesDespues, `
     <button class="valorPreset accion"  id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}" onclick="
@@ -342,10 +346,13 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
                 </div>
                 <div class="desplegableValor desplegado" id="${valor.nombreCompleto}Desplegable">
                     <div class=" contenido">
-                        <div class="listaSeleccionables" data-idtrazo="${menu.idPresetActivo}">
+                        <div class="listaSeleccionables" onscroll=" listas.${valor.nombreCompleto}.onscroll()" data-idtrazo="${menu.idPresetActivo}">
                         </div>
                     </div>
-                    <button class="boton" type="button" onclick="plegarDesplegar('${valor.nombreCompleto}Desplegable')">
+                    <button class="boton" type="button" onclick="
+                    plegarDesplegar('${valor.nombreCompleto}Desplegable')
+                    listas.${valor.nombreCompleto}.renderizarLista(false)
+                    ">
                         <p class="valorParametro">asd</p>
                     </button>
                 </div>
@@ -360,10 +367,9 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
         `);
     }
     const listaSeleccionables = ubicacion.querySelector('#' + valor.nombreCompleto + 'Desplegable').querySelector('.listaSeleccionables')
-    let tamanioCanvasPresentacion = undefined
     for (const actual of valor.listaSelecciones) {
         listaSeleccionables.insertAdjacentHTML('beforeend', `
-            <button type="button" data-idtrazo="${menu.idPresetActivo}" class="valorSeleccionable" id="${valor.nombreCompleto + actual}" onclick="
+            <button type="button" data-idtrazo="${menu.idPresetActivo}" class="valorSeleccionable" data-identificador="${actual}" id="${valor.nombreCompleto + actual}" onclick="
                  menu.trazoActivo.${valor.accesoVariable} = '${actual}' ;
                  renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]); 
                  carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValoresHtml('${actual}');
@@ -377,30 +383,40 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
             lugarCanvas.insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
                 <div class="contenedorCanvas">
-                    <canvas width="1" height="1"></canvas>
                 </div>
             </div>
         `);
-            const canvas = lugarCanvas.querySelector('canvas')
-            if (!tamanioCanvasPresentacion) {
-                const canvasRect = canvas.getBoundingClientRect()
-                tamanioCanvasPresentacion = {
-                    largo: canvasRect.width * 2,
-                    alto: canvasRect.height * 2
-                }
-            }
-            const lienzoCanvas = lienzos.obtener({ canvas, largo: tamanioCanvasPresentacion.largo, alto: tamanioCanvasPresentacion.alto })
-            valor.funcionRenderizar(lienzoCanvas, actual)
         }
     }
-    plegarDesplegar(valor.nombreCompleto + 'Desplegable')
+
     const carpetaActual = document.getElementById(valor.nombreCompleto)
     let lienzoPresentacion = undefined;
+    const parametrosLista = {
+        lista: document.getElementById(valor.nombreCompleto).querySelector('.listaSeleccionables'),
+        categorias: ['valorSeleccionable'],
+        nombre: valor.nombreCompleto,
+        controles: true,
+    }
     if (valor.preVisualizable) {
         const canvasPresentacion = document.querySelector('#' + valor.nombreCompleto + 'Canvas')
         const canvasPresData = canvasPresentacion.getBoundingClientRect()
         lienzoPresentacion = lienzos.obtener({ canvas: canvasPresentacion, largo: canvasPresData.width * 2, alto: canvasPresData.height * 2 })
+
+        parametrosLista.funcionRenderizar = (identificador, canvas) => {
+            valor.funcionRenderizar(
+                lienzos.obtener({ canvas, largo: canvas.width, alto: canvas.height }),
+                identificador
+            )
+        }
+        listas[valor.nombreCompleto] =
+            new listaRenderizable(parametrosLista)
+    } else {
+        listas[valor.nombreCompleto] =
+            new listaSimple(parametrosLista)
     }
+    listas[valor.nombreCompleto].onscroll(false)
+    plegarDesplegar(valor.nombreCompleto + 'Desplegable')
+
     carpetasValoresTrazo[valor.nombreCompleto] =
         new carpetaValorSeleccionable(
             valor,
@@ -676,7 +692,6 @@ function actualizarValoresHtml() {
 }
 
 function acomodarDisplaysNone() {
-    console.log(menu.tiposCategoriasValor)
     for (const actual of menu.tiposCategoriasValor) {
         document.querySelector('.seccionCategoria.' + actual).style.display = 'none'
     }
@@ -703,8 +718,7 @@ function mostrarCategoriaValorCorrecta(categoria) {
     document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'flex'
 }
 //#endregion
-
-
+//#endregion
 
 function mostrarSubCategoriaPreset(subCategoria) {
     if (subCategoria === 'todos' || menu.subCategoriaHerramientaActiva === 'todos') {
@@ -730,7 +744,6 @@ function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     const desplegable = document.getElementById('categoriasHerramienta')
     if (desplegable.classList.contains('plegado'))
         desplegable.querySelector('button.boton').onclick()
-    console.log(menu.categoriaHerramientaActiva)
     document.querySelector('.categoriaPreset.' + menu.categoriaHerramientaActiva).style.display = "none"
     document.querySelector('.categoriaPreset.' + categoriaHerramientaActiva).style.display = "flex"
     document.querySelector('.categoriaPresetBotones.' + menu.categoriaHerramientaActiva).style.display = "none"
@@ -747,7 +760,8 @@ function cambiarSubCategoriaHerramientaActiva(subCategoria) {
     menu.subCategoriaHerramientaActiva = subCategoria
     document.getElementById('nombreCantidadSubCategoriaActual').innerHTML = subCategoria.slice(0, 1).toUpperCase() + subCategoria.slice(1) + ' (' + categoriaPresets[menu.categoriaHerramientaActiva][subCategoria].length + ')'
     cambiarPresetActivo(categoriaPresets[menu.categoriaHerramientaActiva][subCategoria][0].id)
-    document.getElementById('listaPresets').querySelector('.lista').onscroll()
+    listas.listaPresets.onscroll()
+    listas.listaSubCategPreset.onscroll()
 }
 
 function cambiarPresetActivo(id) {
@@ -756,109 +770,3 @@ function cambiarPresetActivo(id) {
     actualizarValoresHtml()
 }
 
-class listaConLienzoSimple {
-    constructor({ lista, categorias = [], funcionRenderizar }) {
-        this.lista = lista //objeto html
-        this.categorias = categorias //lista de clases , en orden en que estan en la lista html
-        this.funcionRenderizar = funcionRenderizar //funcion que reciba el  lienzo y el id o cual sea el identificador , el ultimo debe ser el elemento listado
-        this.elementosRenderizados = [] // elementos renderizados , para identificar que borrar o re dibujar o no tocar
-        this.elementosVisibles = [] // elementos visibles , para 
-    }
-
-    obtenerElementosActuales() {
-        let contenedoresBuscar = [this.lista]
-        for (const actual of this.categorias) {
-            const nivelFinal = actual === this.categorias[this.categorias.length - 1]
-            const encontrados = []
-
-            for (const contenedor of contenedoresBuscar) {
-                const elementosEncontrados = contenedor.getElementsByClassName(actual)
-                for (const encontrado of elementosEncontrados) {
-                    if (encontrado.style.display !== 'none' && encontrado.style.display !== '' || nivelFinal)
-                        encontrados.push(encontrado)
-                }
-            }
-            contenedoresBuscar = encontrados
-        }
-
-        return contenedoresBuscar
-    }
-    obtenerElementosVisibles() {
-        const listaElementosVisibles = this.obtenerElementosActuales()
-        const tamanioElemento = listaElementosVisibles[0].getBoundingClientRect()
-        const tamanioLista = this.lista.getBoundingClientRect()
-
-        const capacidadElementosVisibles = Math.round(tamanioLista.height / tamanioElemento.height)
-        const elementosTapados = Math.floor(this.lista.scrollTop / tamanioElemento.height)
-
-        if (capacidadElementosVisibles > listaElementosVisibles.length) {
-            this.elementosVisibles = listaElementosVisibles
-        } else {
-            const elementosVisibles = []
-            const limite =
-                Math.min(
-                    elementosTapados + capacidadElementosVisibles + 2,
-                    listaElementosVisibles.length
-                )
-            for (let i = elementosTapados; i < limite; i++) {
-                elementosVisibles.push(listaElementosVisibles[i])
-            }
-            this.elementosVisibles = elementosVisibles
-        }
-
-        return tamanioLista
-    }
-    renderizarLista() {
-        const tamanioLista = this.obtenerElementosVisibles()
-        const elementosRenderizar = []
-        const elementosRenderizados = []
-        for (const actual of this.elementosVisibles) {
-            const indice = this.elementosRenderizados.indexOf(actual)
-            if (indice < 0) {
-                elementosRenderizar.push(actual)
-            } else {
-                elementosRenderizados.push(this.elementosRenderizados.splice(indice, 1)[0])
-            }
-        }
-
-        for (const elemento of this.elementosRenderizados)
-            this.limpiarElemento(elemento)
-
-        for (const elemento of elementosRenderizar) {
-            this.renderizarElemento(elemento, tamanioLista)
-            elementosRenderizados.push(elemento)
-        }
-
-        this.elementosRenderizados = elementosRenderizados;
-    }
-
-    renderizarElemento(elemento, tamanio) {
-        const canvasAgregar = document.createElement('canvas')
-        canvasAgregar.height = tamanio.height
-        canvasAgregar.width = tamanio.width
-        elemento.querySelector('.contenedorCanvas').append(canvasAgregar)
-        this.funcionRenderizar(elemento.dataset.identificador, canvasAgregar)
-    }
-
-    limpiarElemento(elemento) {
-        elemento.querySelector('.contenedorCanvas').querySelector('canvas').remove()
-    }
-
-    limpiarElementos() {
-        for (const actual of this.elementosRenderizados) {
-            this.limpiarElemento(actual)
-        }
-        this.elementosRenderizados = []
-        this.elementosVisibles = []
-    }
-}
-
-const listasConLienzo = {
-    listaPresets: new listaConLienzoSimple({
-        lista: document.getElementById('listaPresets').querySelector('.lista'),
-        categorias: ['categoriaPreset', 'subCategoriaPreset', 'preset'],
-        funcionRenderizar: (identificador, canvas) => {
-            renderizarPreVisualizacionPreset(categoriaPresets.todos[identificador], canvas)
-        }
-    })
-}

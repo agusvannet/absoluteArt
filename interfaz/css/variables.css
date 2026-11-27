@@ -1,7 +1,7 @@
 :root {
     --fondo: rgb(26, 26, 26);
     --px: calc(100vh / 1080);
-    --colorCaracteristico: #ffa200;
+    --colorCaracteristico: rgb(255, 162, 0);
     --colorPanel: #EBEBEB;
     --colorSecundarioPanel: #D4D4D4;
     --colorTercearioPanel: #c4c2c2;
@@ -9,7 +9,8 @@
     --colorCuatroYMedioanel: rgb(148, 148, 148);
 
     --colorQuintoPanel: rgb(126, 126, 126);
-    --colorSextoPanel: rgb(124, 123, 123);
+    --colorQuintoYMedioPanel: rgb(116, 116, 116);
+    --colorSextoPanel: rgb(109, 109, 109);
     --colorSeptimoPanel: rgb(99, 99, 99);
 
 

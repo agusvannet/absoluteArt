@@ -4,5 +4,9 @@ renderizar(categoriaPresets.todos[menu.idPresetActivo])
 acomodarNombrePreset()
 acomodarDisplaysNone()
 
-cambiarHerramientaActiva('pinceles')
-mostrarSubCategoriaPreset('todos')
+cambiarHerramientaActiva('figuras')
+const ultimaFigura = pintor.obtenerCategoria('figurasSello').herramientas
+
+//cambiarSubCategoriaHerramientaActiva(ultimaFigura[ultimaFigura.length - 1].nombre)
+cambiarSubCategoriaHerramientaActiva('todos')
+
