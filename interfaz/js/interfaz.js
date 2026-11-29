@@ -83,7 +83,6 @@ function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
     `);
 }
 
-
 function agregarPresetHtml(preset) {
     agregarBotonSubCategoriasPreset(preset.subCategoria, preset.categoria)
 
@@ -351,7 +350,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
                     </div>
                     <button class="boton" type="button" onclick="
                     plegarDesplegar('${valor.nombreCompleto}Desplegable')
-                    listas.${valor.nombreCompleto}.renderizarLista(false)
+                    listas.${valor.nombreCompleto}.onscroll(false)
                     ">
                         <p class="valorParametro">asd</p>
                     </button>
@@ -644,8 +643,9 @@ function agregarValoresTrazo() {
             </div>
             `);
 
-            document.getElementById('categoriasValoresPreset').insertAdjacentHTML('afterbegin', `
-                <button button type = "button" class="categoriaValor" onclick = "mostrarCategoriaValorCorrecta('${valor.categoria}')" >
+            document.getElementById('categoriasValoresPreset').querySelector('.lista').insertAdjacentHTML('afterbegin', `
+                <button button type = "button" class="categoriaValor"  data-identificador="${valor.categoria}"  onclick = "mostrarCategoriaValorCorrecta('${valor.categoria}')" >
+                    <div class="contenedorCanvas"></div>
                     <p>${valor.categoria}</p>
                 </button>
             `);
@@ -738,6 +738,16 @@ function mostrarSubCategoriaPreset(subCategoria) {
     }
 }
 
+let listaBotonesValores = undefined
+let listaInputsValores = undefined
+function corregirValoresTrazoVisibles() {
+    if (!listaBotonesValores)
+        listaBotonesValores = document.getElementById('categoriasValoresPreset').querySelector('.lista')
+    if (!listaInputsValores)
+        listaInputsValores = document.getElementById('listaValoresPreset').getElementsByClassName('valorPreset')
+
+    console.log('CONTINUAR CON LA CATEGORIZACION DE VALORES POR HERRAMIENTA DUENIA , CORRECION EN GESTION MENU IMPORTANTE')
+}
 
 function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     if (!menu.tiposHerramientas.includes(categoriaHerramientaActiva)) return
@@ -750,8 +760,10 @@ function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     document.querySelector('.categoriaPresetBotones.' + categoriaHerramientaActiva).style.display = "flex"
     document.getElementById('nombreCantidadCategoriaActual').innerHTML = categoriaHerramientaActiva.slice(0, 1).toUpperCase() + categoriaHerramientaActiva.slice(1) + ' (' + categoriaPresets[categoriaHerramientaActiva].todos.length + ')'
     menu.categoriaHerramientaActiva = categoriaHerramientaActiva
+    corregirValoresTrazoVisibles()
     cambiarSubCategoriaHerramientaActiva('todos')
 }
+
 
 
 function cambiarSubCategoriaHerramientaActiva(subCategoria) {

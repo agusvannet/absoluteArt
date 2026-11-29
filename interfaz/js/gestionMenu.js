@@ -21,18 +21,23 @@ class valorIndividual {
 }
 
 class valorTrazo {
-    constructor({ categoria, nombre, nombreCompleto, tipoValor }) {
+    constructor({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias = [] }) {
         this.nombre = nombre;
         this.nombreCompleto = nombreCompleto;
         this.categoria = categoria;
         this.tipoValor = tipoValor;
+        this.herramientasDuenias = herramientasDuenias;
+
     }
+
+    static categorias = []
 }
 
 class valorTrazoConjunto extends valorTrazo {
-    constructor({ categoria, nombre, nombreCompleto, listaValores = [], tipoValor = 'conjunto' }) {
-        super({ categoria, nombre, nombreCompleto, tipoValor })
+    constructor({ categoria, nombre, nombreCompleto, listaValores = [], tipoValor = 'conjunto', herramientasDuenias }) {
+        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias })
         this.listaValores = listaValores;
+
     }
 }
 
@@ -42,13 +47,13 @@ class valorTrazoIndividual extends valorTrazo {
         nombreCompleto, tipoValorTrazo, accesoVariable,
         esPorcentual = false, tipoValor = 'numero',
         listaSelecciones, preVisualizable = false,
-        esSeparacion = false,
+        esSeparacion = false, herramientasDuenias,
 
         accion = () => { console.log('accion no agregada') },
 
         funcionRenderizar = () => { console.trace('funcion renderizar no agregada') }
     }) {
-        super(categoria, nombre, nombreCompleto, tipoValor)
+        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias })
 
         this.nombre = nombre;
         this.idTrazo = idTrazo;
@@ -127,6 +132,7 @@ const valoresIndividuales = [
 ]
 
 function agregarSeparador(categoria) {
+    /*
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria,
@@ -135,7 +141,8 @@ function agregarSeparador(categoria) {
             nombreCompleto: 's',
             tipoValor: 's',
         })
-    )
+    )*/
+    console.log('separadores quitados , ya vere como soluciono eso  , descomentar cuando sepa  q hacerle')
 }
 
 function agregarValoresTrazo() {
@@ -143,6 +150,7 @@ function agregarValoresTrazo() {
         agregarSeparador(actual.categoria)
         menu.valoresTrazo.unshift(
             new valorTrazoIndividual({
+                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
                 categoria: actual.categoria,
                 idTrazo: menu.idPresetActivo,
                 nombre: actual.nombre,

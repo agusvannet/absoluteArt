@@ -11,6 +11,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="/interfaz/css/variables.css">
     <link rel="stylesheet" href="/interfaz/css/styles.css">
+    <link rel="stylesheet" href="/interfaz/css/botonesLista.css">
     <title>AbsoluteArt - Pizarron</title>
 </head>
 
@@ -84,7 +85,7 @@
         <div class=" contenido sombreadoGeneral">
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('cursor')"> cursor </button>
             <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('pinceles')"> pincel </button>
-            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borrador')"> borrador </button>
+            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borradores')"> borradores </button>
             <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('figuras')"> figura </button>
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('recorte')"> recorte </button>
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('balde')"> balde </button>
@@ -111,10 +112,16 @@
 
             <div class="configuracionPreset">
                 <div id="categoriasValoresPreset">
-                    <button button type="button" class="categoriaValor config"
-                        onclick="mostrarCategoriaValorCorrecta('config')">
-                        <p>config</p>
-                    </button>
+                    <div class="lista" onscroll="listas.listaCategoriasValores.onscroll()">
+                        <button button type="button" class="categoriaValor config"
+                            onclick="mostrarCategoriaValorCorrecta('config')">
+                            <div class="contenedorCanvas"></div>
+                            <p>config</p>
+                            
+                        </button>
+                        
+
+                    </div>
                 </div>
                 <div class="valoresPreset" id="listaValoresPreset">
                     <div class="seccionCategoria config">
@@ -161,8 +168,8 @@
     <script src="/js/presets.js"></script>
 
     <script src="/interfaz/js/gestionMenu.js"></script>
-    <script src="/interfaz/js/interfaz.js"></script>.js
-    <script src="/interfaz/js/listas.js"></script>.js
+    <script src="/interfaz/js/interfaz.js"></script>
+    <script src="/interfaz/js/listas.js"></script>
     <script src="/interfaz/js/inicializarInterfaz.js"></script>
 </body>
 

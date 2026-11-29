@@ -1,0 +1,184 @@
+/* verticales (default)*/
+.botonesScroleo.listaChica {
+    width: 100%;
+    height: calc(var(--px) * 25);
+    padding: calc(var(--px) * 2);
+    background-color: var(--colorCuatroYMedioanel);
+    border-bottom: calc(var(--px) * 3) solid var(--colorBordeadoSuave);
+    display: flex;
+    gap: calc(var(--px) * 2);
+}
+
+.botonesScroleo.listaChica:last-child {
+    border-top: calc(var(--px) * 3) solid var(--colorBordeadoSuave);
+    border-bottom: unset;
+}
+
+.botonesScroleo.listaChica:last-child img {
+    transform: rotate(180deg);
+}
+
+.botonesScroleo.listaChica button {
+    box-sizing: border-box;
+    height: 100%;
+    background-color: var(--colorTercearioPanel);
+    border-radius: calc(var(--px) * 2);
+    padding: calc(var(--px) * 4);
+}
+
+.botonesScroleo.listaChica button img {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.botonesScroleo.listaChica button:hover,
+.botonesScroleo.listaChica.horizontal button:hover,
+.botonesScroleo.listaChica.horizontal button:disabled,
+.botonesScroleo.listaChica button:disabled {
+    background-color: var(--colorCuartarioPanel);
+}
+
+.botonesScroleo.listaChica button:disabled:hover {
+    cursor: default;
+}
+
+.botonesScroleo.listaChica button.botonMovimientoChico {
+    width: 100%;
+}
+
+.botonesScroleo.listaChica button.botonMovimientoMaximo {
+    aspect-ratio: 1/1;
+}
+
+.contenedorBotones.listaGrande {
+    position: absolute;
+    transform: translateY(-50%);
+    top: 50%;
+    left: 2.5%;
+    width: calc(var(--px) * 35);
+    height: fit-content;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--px) * 3);
+    gap: calc(var(--px) * 6);
+    border-radius: 10000px;
+    background-color: color-mix(in srgb, var(--colorSeptimoPanel) 80%, transparent);
+
+}
+
+.botonesScroleo.listaGrande {
+    width: 100%;
+    aspect-ratio: 1/1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--px) * 2);
+    border-radius: 10000px;
+}
+
+.botonesScroleo.listaGrande img {
+    width: 80%;
+    height: 80%;
+}
+
+.botonesScroleo.listaGrande:last-child {
+    transform: rotate(180deg);
+}
+
+.botonesScroleo.listaGrande button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100% !important;
+    aspect-ratio: 1/1;
+    border-radius: 100%;
+    background-color: color-mix(in srgb, var(--colorTercearioPanel) 60%, transparent);
+    padding: calc(var(--px) * 3);
+}
+
+.botonesScroleo.listaGrande button:hover,
+.botonesScroleo.listaGrande button:disabled {
+    background-color: color-mix(in srgb, var(--colorCuatroYMedioanel) 60%, transparent);
+}
+
+.botonesScroleo.listaGrande button:disabled:hover {
+    cursor: default;
+}
+
+/* horizontales*/
+.botonesScroleo.listaChica.horizontal:last-child {
+    border-top: calc(var(--px) * 3) solid var(--colorBordeadoSuave);
+    border-bottom: unset;
+}
+
+.botonesScroleo.listaChica.horizontal button.botonMovimientoChico {
+    height: 100%;
+}
+
+.botonesScroleo.listaChica button.botonMovimientoMaximo {
+    height: unset !important;
+    aspect-ratio: 1/1.5;
+}
+
+.botonesScroleo.listaChica.horizontal {
+    height: 100%;
+    width: calc(var(--px) * 25);
+    flex-direction: column;
+    border-right: calc(var(--px) * 3) solid var(--colorBordeadoSuave);
+    border-bottom: unset;
+}
+
+.botonesScroleo.listaChica.horizontal:last-child {
+    border-left: calc(var(--px) * 3) solid var(--colorBordeadoSuave);
+    border-right: unset;
+    border-top: unset;
+}
+
+.botonesScroleo.listaChica.horizontal:first-child img {
+    transform: rotate(-90deg);
+}
+
+.botonesScroleo.listaChica.horizontal:last-child img {
+    transform: rotate(90deg);
+}
+
+.botonesScroleo.listaChica.horizontal button {
+    box-sizing: border-box;
+    height: 100%;
+    background-color: var(--colorTercearioPanel);
+    border-radius: calc(var(--px) * 2);
+    padding: calc(var(--px) * 4);
+}
+
+.botonesScroleo.listaChica.horizontal button.botonMovimientoChico {
+    height: 100%;
+}
+
+.contenedorBotones.listaGrande.horizontal {
+    transform: translateX(-50%);
+    left: 50%;
+    top: 2.5%;
+    height: calc(var(--px) * 35);
+    width: fit-content;
+    flex-direction: row;
+}
+
+.botonesScroleo.listaGrande.horizontal:first-child img {
+    transform: rotate(-90deg);
+}
+
+.botonesScroleo.listaGrande.horizontal:last-child {
+    transform: rotate(90deg);
+}
+
+/* ajustes varios*/
+
+#categoriasValoresPreset .botonesScroleo.listaChica.horizontal {
+    width: calc(var(--px) * 19);
+}

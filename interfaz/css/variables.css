@@ -1,6 +1,6 @@
 :root {
     --fondo: rgb(26, 26, 26);
-    --px: calc(100vh / 1080);
+    --px: calc(100vh / 1000);
     --colorCaracteristico: rgb(255, 162, 0);
     --colorPanel: #EBEBEB;
     --colorSecundarioPanel: #D4D4D4;
@@ -36,7 +36,6 @@
 /*
 :root {
     --fondo: rgb(68, 68, 68);
-    --px: calc(100vh / 1080);
     --colorCaracteristico: #ffa200;
     --colorPanel: #141414;
     --colorSecundarioPanel: #2B2B2B;
@@ -48,17 +47,10 @@
     --colorSextoPanel: rgb(131, 132, 132);
     --colorSeptimoPanel: rgb(156, 156, 156);
 
-    --padingGeneral: 16;
-
     --colorSombraGeneral: rgba(0, 0, 0, 0.25);
-    --tamanioSombraGeneral: 10;
-
     --colorBordeadoSuave: #959595;
 
-    --tiempoAnimacion: .25s;
-
     --fondoPng: url(/interfaz/imagenes/fondoPngOscuro.jpg);
-
 
     --colorFuente: rgb(255, 255, 255);
     --colorFuenteOpuesta: white;

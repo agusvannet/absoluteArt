@@ -390,7 +390,6 @@ class poligonoSimple extends figura {
         clonTrazo.trayectos = [clonTrazo.obtenerTrayectoPlano()]
         clonTrazo.herramienta = 'pincelSellos'
         clonTrazo.modoDibujo = 'normal'
-        clonTrazo.rebotarSuavizado = true;
 
         clonTrazo.cantValSensPresion = 0;
         clonTrazo.cantValSensVelocidad = 0;
@@ -653,7 +652,6 @@ class figuraSellos extends lineaSimple {
         const clonTrazo = trazo.clonar();
         clonTrazo.herramienta = trazo.motorPincel
         clonTrazo.modoDibujo = 'normal'
-        clonTrazo.rebotarSuavizado = trazo.suavizadoCiclico;
         clonTrazo.separar = false;
 
         clonTrazo.cantValSensPresion = 0;

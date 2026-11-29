@@ -1097,7 +1097,7 @@ class trazo {
 
         return { trayectoSeccionado, sobrante };
     }
-    obtenerTrayectoSuavizado({ puntos, puntosSuavizado, rebotar = false, inicioCalcular = 0, finCalcular = puntos.length - 1 }) {
+    obtenerTrayectoSuavizado({ puntos, puntosSuavizado, inicioCalcular = 0, finCalcular = puntos.length - 1 }) {
         if (puntos.length === 1) return puntos;
         let trayectoSuavizado = [];
         const radio = Math.floor(puntosSuavizado / 2);
@@ -1121,8 +1121,8 @@ class trazo {
                 sumaV = 0;
 
             //#endregion
-            const minimo = (!rebotar) ? Math.max(0, i - radio) : i - radio;
-            const maximo = (!rebotar) ? Math.min(puntos.length - 1, i + radio) : i + radio;
+            const minimo = (!this.suavizadoCiclico) ? Math.max(0, i - radio) : i - radio;
+            const maximo = (!this.suavizadoCiclico) ? Math.min(puntos.length - 1, i + radio) : i + radio;
             for (let n = minimo; n <= maximo; n++) {
                 let indice = n;
                 if (n >= puntos.length) {
