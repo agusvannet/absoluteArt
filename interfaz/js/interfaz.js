@@ -1,3 +1,4 @@
+
 function plegarDesplegar(idDuenio) {
     const carpeta = document.getElementById(idDuenio)
 
@@ -738,15 +739,78 @@ function mostrarSubCategoriaPreset(subCategoria) {
     }
 }
 
-let listaBotonesValores = undefined
-let listaInputsValores = undefined
-function corregirValoresTrazoVisibles() {
-    if (!listaBotonesValores)
-        listaBotonesValores = document.getElementById('categoriasValoresPreset').querySelector('.lista')
-    if (!listaInputsValores)
-        listaInputsValores = document.getElementById('listaValoresPreset').getElementsByClassName('valorPreset')
+class listaValorBoton {
+    constructor(nombre, boton, valores = []) {
+        this.nombre = nombre
+        this.boton = boton
+        this.valores = valores
+    }
+}
+let listaBotones = undefined
 
-    console.log('CONTINUAR CON LA CATEGORIZACION DE VALORES POR HERRAMIENTA DUENIA , CORRECION EN GESTION MENU IMPORTANTE')
+function mostrarValoresCorrectos() {
+    //#region esconder valores especificos
+    const debeEsconder = (valor) => {
+        if (valor.herramientasDuenias.includes('todos') && !valor.herramientasIncompatibles.includes(menu.categoriaHerramientaActiva))
+            return false
+
+        return !(valor.herramientasDuenias.includes(menu.categoriaHerramientaActiva) && !valor.herramientasIncompatibles.includes(menu.categoriaHerramientaActiva))
+    }
+    for (const valor of menu.valoresTrazo) {
+        const display = debeEsconder(valor) ? 'none' : 'flex'
+        carpetasValoresTrazo[valor.nombreCompleto].carpeta.style.display = display
+
+        if (valor.tipoValor === "conjunto") {
+            for (const subValor of valor.listaValores) {
+                const subDisplay = debeEsconder(subValor) ? 'none' : 'flex'
+                carpetasValoresTrazo[subValor.nombreCompleto].carpeta.style.display = subDisplay
+            }
+        }
+    }
+    //#endregion
+    //#region esconder botones
+    if (!listaBotones) {
+        listaBotones = []
+
+        listaBotonesHtml = document.getElementById('categoriasValoresPreset').querySelector('.lista').getElementsByClassName('categoriaValor')
+        const listaListas = listas.listaValores.lista //seccionCategoria basico
+        for (const actual of listaBotonesHtml) {
+            listaBotones.push(
+                new listaValorBoton(
+                    actual.dataset.identificador,
+                    actual,
+                    listaListas.querySelector('.seccionCategoria.' + actual.dataset.identificador).children
+                )
+            )
+        }
+    }
+    let primerBotonVisible = undefined
+    let botonSeleccionadoTapado = false
+    for (const actual of listaBotones) {
+
+        let cantidadElementos = actual.valores.length
+        for (const elemento of actual.valores) {
+            if (elemento.style.display === 'none') {
+                cantidadElementos--;
+            }
+        }
+        if (cantidadElementos < 1) {
+            if (actual.nombre === menu.categoriaValorSeleccionada)
+                botonSeleccionadoTapado = true;
+            actual.boton.style.display = 'none'
+        } else {
+            actual.boton.style.display = 'flex'
+        }
+
+        if (menu.categoriaValorSeleccionada === actual.nombre)
+            botonSeleccionado = actual.boton
+
+        if (actual.boton.display !== 'none' && !primerBotonVisible)
+            primerBotonVisible = actual.boton
+    }
+    if (botonSeleccionadoTapado)
+        primerBotonVisible.click()
+    //#endregion
 }
 
 function cambiarHerramientaActiva(categoriaHerramientaActiva) {
@@ -760,11 +824,9 @@ function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     document.querySelector('.categoriaPresetBotones.' + categoriaHerramientaActiva).style.display = "flex"
     document.getElementById('nombreCantidadCategoriaActual').innerHTML = categoriaHerramientaActiva.slice(0, 1).toUpperCase() + categoriaHerramientaActiva.slice(1) + ' (' + categoriaPresets[categoriaHerramientaActiva].todos.length + ')'
     menu.categoriaHerramientaActiva = categoriaHerramientaActiva
-    corregirValoresTrazoVisibles()
     cambiarSubCategoriaHerramientaActiva('todos')
+    mostrarValoresCorrectos();
 }
-
-
 
 function cambiarSubCategoriaHerramientaActiva(subCategoria) {
     plegar('configuracionPreset');

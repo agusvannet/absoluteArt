@@ -85,7 +85,8 @@
         <div class=" contenido sombreadoGeneral">
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('cursor')"> cursor </button>
             <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('pinceles')"> pincel </button>
-            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borradores')"> borradores </button>
+            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borradores')"> borradores
+            </button>
             <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('figuras')"> figura </button>
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('recorte')"> recorte </button>
             <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('balde')"> balde </button>
@@ -113,14 +114,12 @@
             <div class="configuracionPreset">
                 <div id="categoriasValoresPreset">
                     <div class="lista" onscroll="listas.listaCategoriasValores.onscroll()">
-                        <button button type="button" class="categoriaValor config"
+                        <button button type="button" class="categoriaValor config" data-identificador="config"
                             onclick="mostrarCategoriaValorCorrecta('config')">
                             <div class="contenedorCanvas"></div>
                             <p>config</p>
-                            
-                        </button>
-                        
 
+                        </button>
                     </div>
                 </div>
                 <div class="valoresPreset" id="listaValoresPreset">
@@ -144,7 +143,7 @@
                                     <button type="button" onclick="
                                         const nuevoNombre =  this.parentNode.querySelector('.contenedorInputTexto').querySelector('.inputTexto').value
                                         if(nuevoNombre.length < 3 || nuevoNombre.length > 30) return
-                                        categoriaPresets.todos[idPresetActivo].nombre  = nuevoNombre;
+                                        categoriaPresets.todos[menu.idPresetActivo].nombre  = nuevoNombre;
                                         acomodarNombrePreset() ">
                                         Cambiar
                                     </button>

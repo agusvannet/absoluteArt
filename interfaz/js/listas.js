@@ -337,7 +337,17 @@ const listas = {
         nombre: 'listaCategoriasValores',
         controles: true,
         funcionRenderizar: (identificador, canvas) => {
-            console.log(identificador, canvas, 'na')
+            //console.trace(identificador, canvas, 'na', )
         }
-    })
+    }),
+    listaValores: new listaSimple({
+        lista: document.getElementById('listaValoresPreset'),
+        categorias: ['seccionCategoria'],
+        nombre: 'listaValores ',
+        controles: true,
+        funcionRenderizar: (identificador, canvas) => {
+            renderizarPreVisualizacionPreset(categoriaPresets.todos[identificador], canvas)
+        }
+    }),
 }
+ 

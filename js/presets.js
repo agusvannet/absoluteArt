@@ -146,7 +146,7 @@ class preset {
 
 }
 
-const categoriaPresets = {
+const categoriaPresets = { 
     todos: [],
     pinceles: [],
     borradores: [],
@@ -226,7 +226,7 @@ for (const separacion of separacioes) {
         }
         for (const modoDibujo of modosDibujos) {
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -237,7 +237,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -249,7 +249,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -270,7 +270,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -292,7 +292,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -313,7 +313,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',
@@ -334,7 +334,7 @@ for (const separacion of separacioes) {
                 })
             })
             agregarPreset({
-                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borrador',
+                categoria: modoDibujo === 'normal' ? 'pinceles' : 'borradores',
                 subCategoria: sello.nombre,
                 trazoPreset: new trazo({
                     herramienta: 'pincelSellos',

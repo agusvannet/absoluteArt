@@ -10,7 +10,6 @@ class categoriaValorTrazo {
         this.contenido.push(valor)
     }
 }
-
 class valorIndividual {
     constructor(categoria, nombre, accesoVariable = nombre, nombreCompleto = accesoVariable,) {
         this.categoria = categoria;
@@ -19,41 +18,39 @@ class valorIndividual {
         this.nombreCompleto = nombreCompleto;
     }
 }
-
 class valorTrazo {
-    constructor({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias = [] }) {
+    constructor({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias = [], herramientasIncompatibles = [] }) {
         this.nombre = nombre;
         this.nombreCompleto = nombreCompleto;
         this.categoria = categoria;
         this.tipoValor = tipoValor;
         this.herramientasDuenias = herramientasDuenias;
+        this.herramientasIncompatibles = herramientasIncompatibles;
 
     }
 
     static categorias = []
 }
-
 class valorTrazoConjunto extends valorTrazo {
-    constructor({ categoria, nombre, nombreCompleto, listaValores = [], tipoValor = 'conjunto', herramientasDuenias }) {
-        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias })
+    constructor({ categoria, nombre, nombreCompleto, listaValores = [], tipoValor = 'conjunto', herramientasDuenias, herramientasIncompatibles }) {
+        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias, herramientasIncompatibles })
         this.listaValores = listaValores;
 
     }
 }
-
 class valorTrazoIndividual extends valorTrazo {
     constructor({
         idTrazo, categoria, nombre,
         nombreCompleto, tipoValorTrazo, accesoVariable,
         esPorcentual = false, tipoValor = 'numero',
         listaSelecciones, preVisualizable = false,
-        esSeparacion = false, herramientasDuenias,
+        esSeparacion = false, herramientasDuenias, herramientasIncompatibles, // ['pinceles','borradores','figuras',]
 
         accion = () => { console.log('accion no agregada') },
 
         funcionRenderizar = () => { console.trace('funcion renderizar no agregada') }
     }) {
-        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias })
+        super({ categoria, nombre, nombreCompleto, tipoValor, herramientasIncompatibles, herramientasDuenias })
 
         this.nombre = nombre;
         this.idTrazo = idTrazo;
@@ -71,7 +68,6 @@ class valorTrazoIndividual extends valorTrazo {
     }
     static categorias = []
 }
-
 
 const menu = {
     tiposHerramientas: ['pinceles'],
@@ -131,23 +127,8 @@ const valoresIndividuales = [
     new valorIndividual('suavizado', 'Puntos Suavizado', 'puntosSuavizado'),
 ]
 
-function agregarSeparador(categoria) {
-    /*
-    menu.valoresTrazo.unshift(
-        new valorTrazoIndividual({
-            categoria,
-            esSeparacion: true,
-            nombre: 's',
-            nombreCompleto: 's',
-            tipoValor: 's',
-        })
-    )*/
-    console.log('separadores quitados , ya vere como soluciono eso  , descomentar cuando sepa  q hacerle')
-}
-
 function agregarValoresTrazo() {
     for (const actual of valoresIndividuales) {
-        agregarSeparador(actual.categoria)
         menu.valoresTrazo.unshift(
             new valorTrazoIndividual({
                 herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
@@ -159,9 +140,8 @@ function agregarValoresTrazo() {
             })
         )
     }
-    menu.valoresTrazo.splice(1, 1)
-    agregarSeparador('suavizado')
     const tiposSuavizado = Object.keys(menu.categorizacionValores)
+
     for (const actual of tiposSuavizado) {
         menu.valoresTrazo.unshift(
             new valorTrazoConjunto({
@@ -170,6 +150,13 @@ function agregarValoresTrazo() {
                 nombre: 'suavizado ' + actual,
                 nombreCompleto: 'suavizado' + actual,
                 tipoValor: 'conjunto',
+                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                herramientasIncompatibles:
+                    actual === 'color' || actual === 'Entradas' ?
+                        actual === 'color' ?
+                            ['borradores'] :
+                            ['figuras'] :
+                        [],
                 listaValores: (() => {
                     const devolver = []
                     for (const elemento of menu.categorizacionValores[actual]) {
@@ -180,6 +167,13 @@ function agregarValoresTrazo() {
                                 nombre: (menu.equivalenciaNombres[elemento] ? menu.equivalenciaNombres[elemento] : elemento),
                                 accesoVariable: 'suavizado.' + elemento,
                                 nombreCompleto: 'suavizado' + elemento,
+                                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                                herramientasIncompatibles:
+                                    actual === 'color' || actual === 'Entradas' ?
+                                        actual === 'color' ?
+                                            ['borradores'] :
+                                            ['figuras'] :
+                                        [],
                             })
                         )
                     }
@@ -187,9 +181,7 @@ function agregarValoresTrazo() {
                 })()
             })
         )
-        agregarSeparador('suavizado')
     }
-    menu.valoresTrazo.shift()
     for (const entrada of trazo.valoresSensibilidades) {
         menu.valoresTrazo.unshift(
             new valorTrazoConjunto({
@@ -198,6 +190,8 @@ function agregarValoresTrazo() {
                 nombre: 'Sensibilidad a la ' + (menu.equivalenciaNombres[entrada] ? menu.equivalenciaNombres[entrada] : entrada),
                 nombreCompleto: 'Sensibilidad' + entrada,
                 tipoValor: 'conjunto',
+                herramientasDuenias: ['pinceles', 'borradores'],
+                herramientasIncompatibles: ['figuras'],
                 listaValores: (() => {
                     const devolver = []
                     for (const salida of trazo.valoresInicioFin) {
@@ -207,6 +201,8 @@ function agregarValoresTrazo() {
                             new valorTrazoIndividual({
                                 categoria: 'sensibilidad',
                                 idTrazo: menu.idPresetActivo,
+                                herramientasDuenias: ['pinceles', 'borradores'],
+                                herramientasIncompatibles: salida === 'h' || salida === 's' || salida === 'v' ? ['borradores'] : [],
                                 nombre: (menu.equivalenciaNombres[salida] ? menu.equivalenciaNombres[salida] : salida),
                                 accesoVariable: 'sensibilidad.' + entrada + '.' + salida,
                                 nombreCompleto: 'sensibilidad' + entrada + salida,
@@ -217,9 +213,7 @@ function agregarValoresTrazo() {
                 })()
             })
         )
-        agregarSeparador('sensibilidad')
     }
-    menu.valoresTrazo.shift()
     for (const valor of trazo.valoresInicioFin) {
         menu.valoresTrazo.unshift(
             new valorTrazoConjunto({
@@ -227,6 +221,8 @@ function agregarValoresTrazo() {
                 idTrazo: menu.idPresetActivo,
                 nombre: (menu.equivalenciaNombres[valor] ? menu.equivalenciaNombres[valor] : valor) + ' Del Inicio Fin',
                 nombreCompleto: 'valoriniciofin' + valor,
+                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                herramientasIncompatibles: valor === 'h' || valor === 's' || valor === 'v' ? ['borradores'] : [],
                 tipoValor: 'conjunto',
                 listaValores: (() => {
                     const returnar = [
@@ -236,6 +232,8 @@ function agregarValoresTrazo() {
                             nombre: 'Inicio',
                             accesoVariable: 'inicioFin.' + valor + '.inicio',
                             nombreCompleto: 'inicioFin' + valor + 'inicio',
+                            herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                            herramientasIncompatibles: valor === 'h' || valor === 's' || valor === 'v' ? ['borradores'] : [],
                         }),
                         new valorTrazoIndividual({
                             categoria: 'inicioFin',
@@ -243,9 +241,10 @@ function agregarValoresTrazo() {
                             nombre: 'Fin',
                             accesoVariable: 'inicioFin.' + valor + '.fin',
                             nombreCompleto: 'inicioFin' + valor + 'fin',
+                            herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                            herramientasIncompatibles: valor === 'h' || valor === 's' || valor === 'v' ? ['borradores'] : [],
                         }),
                     ]
-
                     if (valor === 'h' || valor === 'rotacion') {
                         returnar.push(
                             new valorTrazoIndividual({
@@ -255,6 +254,8 @@ function agregarValoresTrazo() {
                                 accesoVariable: 'inicioFin.' + valor + '.multiplicarValor',
                                 nombreCompleto: 'inicioFin' + valor + 'multiplicarValor',
                                 tipoValor: 'switch',
+                                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                                herramientasIncompatibles: valor === 'h' || valor === 's' || valor === 'v' ? ['borradores'] : [],
                             })
                         )
                         returnar.push(
@@ -265,18 +266,17 @@ function agregarValoresTrazo() {
                                 accesoVariable: 'inicioFin.' + valor + '.caminoCorto',
                                 nombreCompleto: 'inicioFin' + valor + 'caminoCorto',
                                 tipoValor: 'switch',
+                                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                                herramientasIncompatibles: valor === 'h' || valor === 's' || valor === 'v' ? ['borradores'] : [],
                             })
                         )
                     }
-
                     return returnar
                 })()
 
             })
         )
-        agregarSeparador('inicioFin')
     }
-    menu.valoresTrazo.shift()
     const tiposRuido = Object.keys(menu.categorizacionValores)
     tiposRuido.splice(tiposRuido.indexOf('Entradas'), 1)
     for (const actual of tiposRuido) {
@@ -287,6 +287,8 @@ function agregarValoresTrazo() {
                 nombre: 'ruido ' + actual,
                 nombreCompleto: 'ruido' + actual,
                 tipoValor: 'conjunto',
+                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                herramientasIncompatibles: actual === 'color' ? ['borradores'] : [],
                 listaValores: (() => {
                     const devolver = []
                     for (const elemento of menu.categorizacionValores[actual]) {
@@ -294,6 +296,8 @@ function agregarValoresTrazo() {
                             new valorTrazoIndividual({
                                 categoria: 'ruido',
                                 idTrazo: menu.idPresetActivo,
+                                herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+                                herramientasIncompatibles: actual === 'color' ? ['borradores'] : [],
                                 nombre: (menu.equivalenciaNombres[elemento] ? menu.equivalenciaNombres[elemento] : elemento),
                                 accesoVariable: 'ruido.' + elemento,
                                 nombreCompleto: 'ruido' + elemento,
@@ -304,9 +308,7 @@ function agregarValoresTrazo() {
                 })()
             })
         )
-        agregarSeparador('ruido')
     }
-    menu.valoresTrazo.shift()
     const listaSellos = []
     for (const actual of pintor.obtenerCategoria('sello').herramientas) {
         listaSellos.unshift(actual.nombre)
@@ -319,6 +321,8 @@ function agregarValoresTrazo() {
             accesoVariable: 'modoDibujo',
             nombreCompleto: 'modoDibujo',
             tipoValor: 'seleccion',
+            herramientasDuenias: ['todos'], // ['pinceles','borradores','figuras',]
+            herramientasIncompatibles: ['borradores'],
             listaSelecciones: (() => {
                 const devolver = []
                 const modos = Object.keys(lienzoHtml.modosPegado)
@@ -330,7 +334,6 @@ function agregarValoresTrazo() {
             })(),
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -339,6 +342,7 @@ function agregarValoresTrazo() {
             accesoVariable: 'sello',
             nombreCompleto: 'sello',
             tipoValor: 'seleccion',
+            herramientasDuenias: ['pinceles', 'borradores', 'figuras'], // ['pinceles','borradores','figuras',]
             listaSelecciones: (() => {
                 const devolver = []
                 const listaOriginal = pintor.obtenerCategoria('sello').herramientas
@@ -363,7 +367,6 @@ function agregarValoresTrazo() {
             }
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -372,6 +375,7 @@ function agregarValoresTrazo() {
             accesoVariable: 'herramienta',
             nombreCompleto: 'figuraDibujar',
             tipoValor: 'seleccion',
+            herramientasDuenias: ['figuras'], // ['pinceles','borradores','figuras',]
             listaSelecciones: (() => {
                 const devolver = []
                 const listaOriginal = pintor.obtenerCategoria('figurasSello').herramientas
@@ -381,7 +385,6 @@ function agregarValoresTrazo() {
                 return devolver
             })(),
             preVisualizable: true,
-
             funcionRenderizar: (lienzo, elemento) => {
                 lienzo.limpiar()
                 const grosor = Math.round(window.innerHeight / 1080 * 6);
@@ -398,7 +401,6 @@ function agregarValoresTrazo() {
             }
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -407,6 +409,7 @@ function agregarValoresTrazo() {
             accesoVariable: 'motorPincel',
             nombreCompleto: 'motorPincel',
             tipoValor: 'seleccion',
+            herramientasDuenias: ['pinceles', 'borradores', 'figuras'], // ['pinceles','borradores','figuras',]
             listaSelecciones: (() => {
                 const devolver = []
                 const listaOriginal = pintor.obtenerCategoria("pinceles").herramientas
@@ -417,7 +420,6 @@ function agregarValoresTrazo() {
             })(),
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -426,9 +428,9 @@ function agregarValoresTrazo() {
             accesoVariable: 'redondearFigura',
             nombreCompleto: 'redondearFigura',
             tipoValor: 'switch',
+            herramientasDuenias: ['figuras'], // ['pinceles','borradores','figuras',]
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -437,9 +439,9 @@ function agregarValoresTrazo() {
             accesoVariable: 'suavizadoCiclico',
             nombreCompleto: 'suavizadoCiclico',
             tipoValor: 'switch',
+            herramientasDuenias: ['pinceles', 'borradores', 'figuras'], // ['pinceles','borradores','figuras',]
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -448,9 +450,9 @@ function agregarValoresTrazo() {
             accesoVariable: 'respetarSignoY',
             nombreCompleto: 'respetarSignoY',
             tipoValor: 'switch',
+            herramientasDuenias: ['figuras'], // ['pinceles','borradores','figuras',]
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -459,9 +461,9 @@ function agregarValoresTrazo() {
             accesoVariable: 'respetarSignoX',
             nombreCompleto: 'respetarSignoX',
             tipoValor: 'switch',
+            herramientasDuenias: ['figuras'], // ['pinceles','borradores','figuras',]
         })
     )
-    agregarSeparador('config')
     menu.valoresTrazo.unshift(
         new valorTrazoIndividual({
             categoria: 'config',
@@ -469,6 +471,7 @@ function agregarValoresTrazo() {
             nombre: 'Restablecer Preset',
             nombreCompleto: 'RestablecerPreset',
             tipoValor: 'accion',
+            herramientasDuenias: ['todos'], // ['pinceles','borradores','figuras',]
             accion: (id) => {
                 categoriaPresets.todos[id].restablecer();
                 trazoActivo = categoriaPresets.todos[id].trazo;
@@ -476,7 +479,5 @@ function agregarValoresTrazo() {
             }
         })
     )
-    agregarSeparador('config')
-    menu.valoresTrazo.pop()
 }
 agregarValoresTrazo()

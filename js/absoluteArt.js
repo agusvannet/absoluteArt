@@ -571,7 +571,7 @@ class trazo {
 
             this.inicioFin[valor] = {}
             let valPred = 1
-            if (valor === 'rotacion' || valor === 'h') {
+            if (valor === 'rotacion' || valor === 'duracion' || valor === 'h') {
                 valPred = 0
                 this.inicioFin[valor].multiplicarValor = inicioFin[valor].multiplicarValor !== undefined ? inicioFin[valor].multiplicarValor : true
                 this.inicioFin[valor].caminoCorto = inicioFin[valor].caminoCorto !== undefined ? inicioFin[valor].caminoCorto : false
@@ -1184,7 +1184,6 @@ class trazo {
             );
         }
 
-
         return trayectoSuavizado;
     }
     calcularPuntosInicioFin({ puntos, inicioCalcular = 0, finCalcular = puntos.length }) {
@@ -1247,15 +1246,16 @@ class trazo {
             let v = 1;
             if (i <= puntosInicio) {
                 if (i === 0) {
-                    alpha = this.inicioFin.alpha.inicio
-                    grosor = this.inicioFin.grosor.inicio
-                    rotacion = this.inicioFin.rotacion.inicio
-                    ancho = this.inicioFin.ancho.inicio
-                    alto = this.inicioFin.alto.inicio
-                    h = this.inicioFin.h.inicio
-                    s = this.inicioFin.s.inicio
-                    v = this.inicioFin.v.inicio
-
+                    if (puntosInicio > 0) {
+                        alpha = this.inicioFin.alpha.inicio
+                        grosor = this.inicioFin.grosor.inicio
+                        rotacion = this.inicioFin.rotacion.inicio
+                        ancho = this.inicioFin.ancho.inicio
+                        alto = this.inicioFin.alto.inicio
+                        h = this.inicioFin.h.inicio
+                        s = this.inicioFin.s.inicio
+                        v = this.inicioFin.v.inicio
+                    }
                 } else {
                     const punto0 = puntos[i - 1]
                     const punto1 = puntos[i]
