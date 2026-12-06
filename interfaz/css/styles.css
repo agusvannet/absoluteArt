@@ -746,15 +746,8 @@ button:hover {
 .valoresPreset .inputs .rangeCaja input,
 input[type="range"] {
     width: 100%;
-    accent-color: linear-gradient(to right,
-            #ff0000 0%,
-            #ffff00 16.67%,
-            #00ff00 33.33%,
-            #00ffff 50%,
-            #0000ff 66.67%,
-            #ff00ff 83.33%,
-            #ff0000 100%);
-    /*accent-color: var(--colorCaracteristico) ;*/
+
+    accent-color: var(--colorCaracteristico) ;
 }
 
 #listaValoresPreset {
