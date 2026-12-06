@@ -1,4 +1,3 @@
-
 class categoriaValorTrazo {
     constructor(nombre, duenios = []) {
         this.nombre = nombre;
@@ -26,33 +25,40 @@ class valorTrazo {
         this.tipoValor = tipoValor;
         this.herramientasDuenias = herramientasDuenias;
         this.herramientasIncompatibles = herramientasIncompatibles;
-
     }
-
     static categorias = []
 }
 class valorTrazoConjunto extends valorTrazo {
     constructor({ categoria, nombre, nombreCompleto, listaValores = [], tipoValor = 'conjunto', herramientasDuenias, herramientasIncompatibles }) {
         super({ categoria, nombre, nombreCompleto, tipoValor, herramientasDuenias, herramientasIncompatibles })
         this.listaValores = listaValores;
-
     }
 }
 class valorTrazoIndividual extends valorTrazo {
     constructor({
-        idTrazo, categoria, nombre,
-        nombreCompleto, tipoValorTrazo, accesoVariable,
-        esPorcentual = false, tipoValor = 'numero',
-        listaSelecciones, preVisualizable = false,
-        esSeparacion = false, herramientasDuenias, herramientasIncompatibles, // ['pinceles','borradores','figuras',]
-
+        idTrazo,
+        categoria,
+        nombre,
+        nombreCompleto,
+        tipoValorTrazo,
+        accesoVariable,
+        esPorcentual = false,
+        tipoValor = 'numero',
+        listaSelecciones,
+        preVisualizable = false,
+        esSeparacion = false,
+        herramientasDuenias,
+        herramientasIncompatibles,
+        oninputExepcional = '',
+        onchangeExepcional = '',
         accion = () => { console.log('accion no agregada') },
-
-        funcionRenderizar = () => { console.trace('funcion renderizar no agregada') }
+        funcionRenderizar = () => { console.trace('funcion renderizar no agregada') },
     }) {
         super({ categoria, nombre, nombreCompleto, tipoValor, herramientasIncompatibles, herramientasDuenias })
 
         this.nombre = nombre;
+        this.oninputExepcional = oninputExepcional;
+        this.onchangeExepcional = onchangeExepcional;
         this.idTrazo = idTrazo;
         this.accesoVariable = accesoVariable;
         this.esPorcentual = esPorcentual;
@@ -113,11 +119,9 @@ const menu = {
         this.categoriasValores[valorTrazo.categoria].agregarValor(valorTrazo)
     },
 }
-
 menu.categoriaHerramientaActiva = menu.tiposHerramientas[0]
 menu.trazoActivo = categoriaPresets.todos[menu.idPresetActivo].trazo
 const valoresIndividuales = [
-    new valorIndividual('basico', 'grosor'),
     new valorIndividual('basico', 'separacion'),
     new valorIndividual('basico', 'flujo'),
     new valorIndividual('basico', 'Seguir Rotacion Trayecto', 'seguirRotacionTrayecto'),
@@ -128,6 +132,18 @@ const valoresIndividuales = [
 ]
 
 function agregarValoresTrazo() {
+
+    menu.valoresTrazo.unshift(
+        new valorTrazoIndividual({
+            herramientasDuenias: ['pinceles', 'borradores', 'figuras'],
+            categoria: 'basico',
+            idTrazo: menu.idPresetActivo,
+            nombre: 'grosor',
+            accesoVariable: 'grosor',
+            nombreCompleto: 'grosor',
+            onchangeExepcional: "document.getElementById('accesoRapidoGrosor').querySelector('.valorParametro').innerHTML =carpetasValoresTrazo['grosor'].range.value ; document.getElementById('accesoRapidoGrosor').querySelector('input').value = carpetasValoresTrazo['grosor'].range.value;",
+        })
+    )
     for (const actual of valoresIndividuales) {
         menu.valoresTrazo.unshift(
             new valorTrazoIndividual({
@@ -475,7 +491,7 @@ function agregarValoresTrazo() {
             accion: (id) => {
                 categoriaPresets.todos[id].restablecer();
                 trazoActivo = categoriaPresets.todos[id].trazo;
-                actualizarValoresHtml();
+                cambiarPresetActivo(menu.idPresetActivo);
             }
         })
     )

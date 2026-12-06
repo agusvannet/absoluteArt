@@ -17,6 +17,7 @@ body {
     width: 100vw;
     height: 100vh;
     padding: calc(var(--px) * var(--padingGeneral));
+    overflow: hidden;
 }
 
 button,
@@ -192,7 +193,6 @@ button:hover {
     position: absolute;
 }
 
-
 #configuracionGeneralPresets {
     width: calc(100% - var(--px) * var(--padingGeneral) / 2);
     aspect-ratio: 1/1;
@@ -294,6 +294,8 @@ button:hover {
     color: var(--colorFuente);
     font-size: calc(var(--px) * 18);
     margin-right: calc(var(--px) * var(--padingGeneral));
+    /*Borrar despues cuando decida si mantener o borrar el buscador*/
+    display: none;
 }
 
 #buscadorPresets::placeholder {
@@ -368,6 +370,12 @@ button:hover {
 
 
 
+.preset.activo .presentacion {
+    background-image: var(--fondoPngMedioOscuro);
+}
+
+
+
 .lista {
     touch-action: auto;
 }
@@ -377,8 +385,8 @@ button:hover {
     height: 100%;
 }
 
-#seleccionHerramientas,
-#seleccionHerramientas.desplegado {
+.desplegableDeslizable,
+.desplegableDeslizable.desplegado {
     position: absolute;
     right: 50%;
     transform: translateX(50%) !important;
@@ -389,35 +397,34 @@ button:hover {
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
 }
 
-#seleccionHerramientas.plegado {
+.desplegableDeslizable.plegado {
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
-    transform: translateY(calc(var(--px) * -1 * (75 + var(--padingGeneral)))) translateX(50%) !important;
+    transform: translateY(calc(var(--px) * -1 * (76 + var(--padingGeneral)))) translateX(50%) !important;
 }
 
-#seleccionHerramientas.plegado .sombreadoGeneral {
+.desplegableDeslizable.plegado .sombreadoGeneral {
     box-shadow: unset;
 }
 
-#seleccionHerramientas .boton {
+.desplegableDeslizable .boton {
     position: relative;
     background-color: var(--colorPanel);
     display: flex;
     justify-content: center;
     align-items: center;
-    height: calc(var(--px) * 23);
-    width: calc(var(--px) * 115);
+    height: calc(var(--px) * 24);
+    width: calc(var(--px) * 85);
     border-radius: 0 0 calc(var(--px) * 5) calc(var(--px) * 5);
 }
 
-#seleccionHerramientas .boton img {
+.desplegableDeslizable .boton img {
     height: 100%;
     transform: rotate(-90deg);
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
-
 }
 
-#seleccionHerramientas .contenido,
-#seleccionHerramientas.plegado .contenido {
+.desplegableDeslizable .contenido,
+.desplegableDeslizable.plegado .contenido {
     position: relative;
     opacity: 1;
     background-color: var(--colorPanel);
@@ -430,7 +437,7 @@ button:hover {
     transform: unset;
 }
 
-#seleccionHerramientas .contenido .herramienta {
+.desplegableDeslizable .contenido .herramienta {
     height: 100%;
     aspect-ratio: 1/1;
     background-color: var(--colorSecundarioPanel);
@@ -441,17 +448,66 @@ button:hover {
     font-size: calc(var(--px) * 13);
     font-weight: bold;
     color: var(--colorFuenteOpuesta);
+    padding: calc(var(--px) * 4);
+    box-sizing: border-box;
 }
 
-#seleccionHerramientas.plegado {
+.desplegableDeslizable.plegado {
     transform: unset;
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
-    transform: translateY(calc(var(--px) * -1 * (75 + var(--padingGeneral))));
+    transform: translateY(calc(var(--px) * -1 * (76 + var(--padingGeneral))));
 }
 
-#seleccionHerramientas.plegado img {
+.desplegableDeslizable.plegado img {
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
     transform: rotate(90deg);
+}
+
+
+#seleccionRapida.plegado {
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+    transform: translateY(calc(var(--px) * (75 + var(--padingGeneral)))) translateX(50%) !important;
+}
+
+#seleccionRapida {
+    bottom: calc(var(--px) * var(--padingGeneral));
+}
+
+#seleccionRapida.plegado img {
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+    transform: rotate(-90deg);
+}
+
+#seleccionRapida.desplegado img {
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+    transform: rotate(90deg);
+}
+
+#seleccionRapida .boton {
+    border-radius: calc(var(--px) * 5) calc(var(--px) * 5)0 0;
+}
+
+#seleccionRapida .herramienta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--px) * 3);
+}
+
+#seleccionRapida .herramienta img {
+    display: block;
+    height: 60%;
+    transform: rotate(0deg);
+}
+
+#seleccionRapida .herramienta p {
+    font-size: calc(var(--px) * 13);
+}
+
+.desplegableDeslizable .contenido .herramienta.activa,
+.desplegableDeslizable .contenido .herramienta:hover {
+    background-color: var(--colorTercearioPanel);
 }
 
 #configuracionPreset {
@@ -524,7 +580,7 @@ button:hover {
 }
 
 #configuracionPreset.desplegado>.boton {
-    transform: translateY(calc(var(--px) * -335)) translateX(calc(var(--px) * (var(--padingGeneral) / 2 + 2))) rotate(90deg) scale(.8);
+    transform: translateY(calc(var(--px) * -336)) translateX(calc(var(--px) * (var(--padingGeneral) / 2 + 2))) rotate(90deg) scale(.8);
     border-radius: calc(var(--px) * 5);
     background-color: color-mix(in srgb, var(--colorQuintoPanel) 90%, transparent);
     transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease, background-color var(--tiempoAnimacion) ease;
@@ -588,6 +644,7 @@ button:hover {
     gap: calc(var(--px) * 6);
 }
 
+
 .valoresPreset .texto {
     height: 40%;
     display: flex;
@@ -608,7 +665,8 @@ button:hover {
     gap: calc((var(--px) * 3));
 }
 
-.valoresPreset .inputs button {
+.valoresPreset .inputs button,
+.valorPreset.vertical .configuracionValor .inputs button {
     color: var(--colorFuente);
     font-weight: bolder;
     background-color: var(--colorCaracteristico);
@@ -619,6 +677,59 @@ button:hover {
     align-items: center;
     justify-content: center;
     text-align: center;
+}
+
+.valorPreset.vertical {
+    flex-direction: column;
+    justify-content: unset;
+    align-items: unset;
+    gap: unset !important;
+    height: 100%;
+    width: 100%;
+}
+
+.valorPreset.vertical .configuracionValor {
+    height: 100%;
+    width: 100%;
+}
+
+.valorPreset.vertical .configuracionValor .inputs {
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    align-content: center;
+    gap: calc(var(--px) * 6);
+    flex: 1;
+}
+
+
+.valorPreset.vertical .configuracionValor .inputs button {
+    width: 100%;
+    height: unset;
+    aspect-ratio: 1/1 !important;
+    box-sizing: border-box;
+}
+
+.valorPreset.vertical .configuracionValor .inputs .rangeCaja {
+    height: 75%;
+    width: 100%;
+}
+
+.valorPreset.vertical .configuracionValor .inputs .rangeCaja input {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 100%;
+    height: 100%;
+}
+
+.valorPreset.vertical .valorParametro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--colorFuente);
+    font-weight: bold;
 }
 
 .valoresPreset .inputs .rangeCaja {
@@ -632,9 +743,18 @@ button:hover {
     background-color: rgba(0, 0, 0, 0.15);
 }
 
-.valoresPreset .inputs .rangeCaja input {
+.valoresPreset .inputs .rangeCaja input,
+input[type="range"] {
     width: 100%;
-    accent-color: var(--colorCaracteristico);
+    accent-color: linear-gradient(to right,
+            #ff0000 0%,
+            #ffff00 16.67%,
+            #00ff00 33.33%,
+            #00ffff 50%,
+            #0000ff 66.67%,
+            #ff00ff 83.33%,
+            #ff0000 100%);
+    /*accent-color: var(--colorCaracteristico) ;*/
 }
 
 #listaValoresPreset {
@@ -666,6 +786,11 @@ button.categoriaValor {
     justify-content: space-between;
     align-items: center;
     flex-direction: column;
+}
+
+button.categoriaValor.activa,
+button.categoriaValor:hover {
+    background-color: var(--colorCuatroYMedioanel);
 }
 
 button.categoriaValor>p {
@@ -773,6 +898,10 @@ button.categoriaValor>p {
     flex-shrink: 0;
 }
 
+.desplegableValor .contenido .listaSeleccionables .valorSeleccionable:hover {
+    background-color: var(--colorCuartarioPanel);
+}
+
 .desplegableValor .contenido .listaSeleccionables .valorSeleccionable p {
     font-size: calc(var(--px) * 14);
     width: 100%;
@@ -832,6 +961,8 @@ button.categoriaValor>p {
     background-color: hsl(0, 94%, 38%);
     transition: background-color var(--tiempoAnimacion) ease;
 }
+
+
 
 .switch.inactivo .bolaSwitch {
     left: 0;
@@ -1046,7 +1177,7 @@ button img {
 }
 
 .nombreYcantidadCategoriaActual p:first-child {
-    font-size: calc(var(--px) * 21);
+    font-size: calc(var(--px) * 20);
 }
 
 
@@ -1099,15 +1230,65 @@ button img {
     height: 100%;
 }
 
-.contenedorCanvas canvas{
+.contenedorCanvas canvas {
     width: 100%;
     height: 100%;
 }
-
 
 .categoriaValor .contenedorCanvas {
     width: unset;
     height: 80%;
     aspect-ratio: 1/1 !important;
     border: 1px solid black;
+}
+
+#seleccionRapida .contenido .desplegable .boton {
+    width: fit-content;
+}
+
+#seleccionRapida .contenido .desplegable.plegado .contenido {
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateX(-50%) scale(0);
+    pointer-events: none;
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+}
+
+#seleccionRapida .contenido .desplegable.desplegado .contenido {
+    transform-origin: 50% 100%;
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    pointer-events: auto;
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+}
+
+
+#seleccionRapida .contenido .desplegable .contenido {
+    position: absolute;
+    bottom: calc(100% + var(--px) * var(--padingGeneral) * 1);
+    left: 50%;
+    transform: calc(translateX(-50%) - 3 * var(--px));
+    border: calc(var(--px) * 2) solid var(--colorCaracteristico);
+    height: calc(var(--px) * 400);
+    width: calc(var(--px) * 62);
+    padding: calc(var(--px) * (var(--padingGeneral) / 2));
+    box-sizing: border-box;
+}
+
+#colorPrincipal .resentacionColor {
+    height: 100%;
+    aspect-ratio: 1/1;
+    border: calc(var(--px) * 2) solid var(--colorCaracteristico);
+    overflow: hidden;
+    border-radius: 100%;
+    display: flex;
+    align-content: center;
+    background-image: var(--fondoPng);
+    background-size: 40% 40%;
+}
+
+.resentacionColor .color {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 0, 0, 0.25);
 }

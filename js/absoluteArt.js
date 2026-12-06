@@ -1563,10 +1563,10 @@ class trazo {
         const alto = this.altoInicial
         for (let i = 0; i < cordenadas.length; i++) {
             const puntoActual = cordenadas[i]
-            const rotacionInicial = (puntoActual.rotacion + rotacion) % 1
+            const rotacionInicial = puntoActual.rotacion + rotacion
             const anchoInicial = puntoActual.ancho * ancho
             const altoInicial = puntoActual.alto * alto
-            const hInicial = (puntoActual.h + hsvInicial.h / 360) % 1
+            const hInicial = puntoActual.h + hsvInicial.h / 360
             const sInicial = hsvInicial.s * puntoActual.s
             const vInicial = hsvInicial.v * puntoActual.v
             if (!modificar) {
@@ -1580,10 +1580,10 @@ class trazo {
                         undefined,
                         undefined,
                         undefined,
-                        puntoActual.rotacion = rotacionInicial,
+                        puntoActual.rotacion = rotacionInicial > 1 ? rotacionInicial % 1 : rotacionInicial,
                         puntoActual.ancho = anchoInicial,
                         puntoActual.alto = altoInicial,
-                        puntoActual.h = hInicial,
+                        puntoActual.h = hInicial > 1 ? hInicial % 1 : hInicial,
                         puntoActual.s = sInicial,
                         puntoActual.v = vInicial,
                     )

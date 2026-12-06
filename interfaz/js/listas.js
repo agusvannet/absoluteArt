@@ -1,16 +1,16 @@
 class listaSimple {
-    constructor({ nombre, lista, categorias = [], tamanioLista = 'grande', controles = false, orientacion = 'vertical' }) {
+    constructor({ nombre, lista, categorias = [], tamanioLista = 'grande', controles = false, orientacion = 'vertical', controlesHTML = [] }) {
         this.lista = lista //objeto html
         this.categorias = categorias //lista de clases , en orden en que estan en la lista html
         this.tamanioLista = tamanioLista;
         this.controles = controles;
         this.nombre = nombre;
         this.orientacion = orientacion;
+        this.controlesHTML = controlesHTML;
         if (controles)
             this.agregarBotones()
     }
     static movimientoChico = 0.2;
-
     obtenerTamanioScroll() {
         if (this.orientacion === 'vertical') {
             return this.lista.scrollHeight
@@ -51,9 +51,11 @@ class listaSimple {
     }
     obtenerTamanioLista() {
         if (this.orientacion === 'vertical') {
-            return this.lista.getBoundingClientRect().height
+
+
+            return this.lista.offsetHeight
         } else if (this.orientacion === 'horizontal') {
-            return this.lista.getBoundingClientRect().width
+            return this.lista.offsetWidth
         }
     }
     agregarBotones() {
@@ -74,21 +76,21 @@ class listaSimple {
         const ubicacion = this.lista.parentNode;
         const agregarElemento = (antesDespues, signoScroll = 1, multiplicadorScroll = 1) => {
             ubicacion.insertAdjacentHTML(antesDespues, `
-            <div class="botonesScroleo listaChica ${this.orientacion}">
-                <button type="button" class="botonMovimientoChico"
-                onclick="
-                    listas.${this.nombre}.scroleoSuave(Number(${signoScroll}));
-                ">
-                    <img src="/interfaz/imagenes/flechitaChica.svg" alt="">
-                </button>
-                <button type="button" class="botonMovimientoMaximo"
-                onclick="
-                    listas.${this.nombre}.scroleoCompleto(Number(${multiplicadorScroll}))
-                "> 
-                    <img src="/interfaz/imagenes/flechitaChicaDoble.svg" alt="">
-                </button>
-            </div>
-        `);
+                <div class="botonesScroleo listaChica ${this.orientacion} ${this.nombre} ">
+                    <button type="button" class="botonMovimientoChico"
+                    onclick="
+                        listas.${this.nombre}.scroleoSuave(Number(${signoScroll}));
+                    ">
+                        <img src="/interfaz/imagenes/flechitaChica.svg" alt="">
+                    </button>
+                    <button type="button" class="botonMovimientoMaximo"
+                    onclick="
+                        listas.${this.nombre}.scroleoCompleto(Number(${multiplicadorScroll}))
+                    "> 
+                        <img src="/interfaz/imagenes/flechitaChicaDoble.svg" alt="">
+                    </button>
+                </div>
+            `);
         }
 
         agregarElemento('beforeend')
@@ -98,10 +100,11 @@ class listaSimple {
         const contenedorBotones = document.createElement('div')
         contenedorBotones.classList.add('contenedorBotones')
         contenedorBotones.classList.add('listaGrande')
+        contenedorBotones.classList.add(this.nombre)
         contenedorBotones.classList.add(this.orientacion)
         const agregarElemento = (multiplicadorScroll = -1) => {
             contenedorBotones.insertAdjacentHTML('beforeend', `
-            <div class="botonesScroleo listaGrande">
+            <div class="botonesScroleo listaGrande ${this.nombre}">
                 <button type="button" 
                 onclick="
                     listas.${this.nombre}.scroleoCompleto(Number(${multiplicadorScroll}))
@@ -145,14 +148,13 @@ class listaSimple {
     acomodarEstadoBotones() {
         if (!this.controles) return
         const scrolMaximo = this.obtenerScrollMaximo()
-        const contenedoresBoton = this.lista.parentNode.getElementsByClassName('botonesScroleo')
+        const contenedoresBoton = this.lista.parentNode.querySelectorAll('.botonesScroleo.' + this.nombre)
         let tamanioOcupadoBotones = 0
         if (this.tamanioLista === 'chico') {
-            tamanioOcupadoBotones = contenedoresBoton[0].getBoundingClientRect()
             if (this.orientacion === 'vertical') {
-                tamanioOcupadoBotones = tamanioOcupadoBotones.height * 2
+                tamanioOcupadoBotones = contenedoresBoton[0].offsetHeight * 2
             } else if (this.orientacion === 'horizontal') {
-                tamanioOcupadoBotones = tamanioOcupadoBotones.width * 2
+                tamanioOcupadoBotones = contenedoresBoton[0].offsetWidth * 2
             }
         }
 
@@ -166,9 +168,8 @@ class listaSimple {
                 contenedor.style.display = displayBotones
             }
         } else if (this.tamanioLista === 'grande') {
-            this.lista.parentNode.querySelector('.contenedorBotones').style.display = displayBotones
+            this.lista.parentNode.querySelector('.contenedorBotones.' + this.nombre).style.display = displayBotones
         }
-
 
         const cambiarEstadoBotonesChico = (contenedor, habilitados = true) => {
             const botones = contenedor.querySelectorAll('button')
@@ -211,8 +212,22 @@ class listaSimple {
     }
 }
 class listaRenderizable extends listaSimple {
-    constructor({ lista, categorias = [], funcionRenderizar, tamanioLista, controles, nombre, orientacion }) {
+    constructor({
+        lista,
+        categorias = [],
+        funcionRenderizar,
+        tamanioLista,
+        controles,
+        nombre,
+        orientacion,
+        ultimosTamanios = {
+            canvasRenderizado: { height: 1, width: 1 },
+            elementoListado: 1,
+            lista: 1,
+        }
+    }) {
         super({ lista, categorias, tamanioLista, controles, nombre, orientacion })
+        this.ultimosTamanios = ultimosTamanios
         this.funcionRenderizar = funcionRenderizar //funcion que reciba el  lienzo y el id o cual sea el identificador , el ultimo debe ser el elemento listado
         this.elementosRenderizados = [] // elementos renderizados , para identificar que borrar o re dibujar o no tocar
         this.elementosVisibles = [] // elementos visibles , para 
@@ -220,15 +235,32 @@ class listaRenderizable extends listaSimple {
 
     obtenerElementosVisibles() {
         const listaElementosVisibles = this.obtenerElementosActuales()
-        const tamanioCanvas = listaElementosVisibles[0].querySelector('.contenedorCanvas').getBoundingClientRect()
-        const tamanioLista =
+        let canvas = listaElementosVisibles[0].querySelector('.contenedorCanvas')
+
+
+        if (canvas.offsetHeight === 0 || canvas.offsetWidth === 0)
+            canvas = this.ultimosTamanios.canvasRenderizado
+        this.ultimosTamanios.canvasRenderizado.heigoffsetHeightht = canvas.offsetHeight
+        this.ultimosTamanios.canvasRenderizado.offsetWidth = canvas.offsetWidth
+
+        let tamanioLista =
             this.orientacion === 'vertical' ?
-                this.lista.getBoundingClientRect().height :
-                this.lista.getBoundingClientRect().width
-        const tamanioElemento =
+                this.lista.offsetHeight :
+                this.lista.offsetWidth
+
+        if (tamanioLista === 0)
+            tamanioLista = this.ultimosTamanios.lista
+        this.ultimosTamanios.lista = tamanioLista
+
+        let tamanioElemento =
             this.orientacion === 'vertical' ?
-                listaElementosVisibles[0].getBoundingClientRect().height :
-                listaElementosVisibles[0].getBoundingClientRect().width
+                listaElementosVisibles[0].offsetHeight :
+                listaElementosVisibles[0].offsetWidth
+
+
+        if (tamanioElemento === 0)
+            tamanioElemento = this.ultimosTamanios.elementoListado
+        this.ultimosTamanios.elementoListado = tamanioElemento
 
         const capacidadElementosVisibles = Math.round(tamanioLista / tamanioElemento)
         const elementosTapados = Math.floor(this.obtenerDistanciaScroleada() / tamanioElemento)
@@ -248,10 +280,10 @@ class listaRenderizable extends listaSimple {
             this.elementosVisibles = elementosVisibles
         }
 
-        return tamanioCanvas
+        return { height: canvas.offsetHeight, width: canvas.offsetWidth }
     }
     renderizarLista(limpiarInvisibles = true) {
-        const tamanioLista = this.obtenerElementosVisibles()
+        let tamanioCanvas = this.obtenerElementosVisibles()
         const elementosRenderizar = []
         const elementosRenderizados = []
         for (const actual of this.elementosVisibles) {
@@ -268,7 +300,7 @@ class listaRenderizable extends listaSimple {
                 this.limpiarElemento(elemento)
 
         for (const elemento of elementosRenderizar) {
-            this.renderizarElemento(elemento, tamanioLista)
+            this.renderizarElemento(elemento, tamanioCanvas)
             elementosRenderizados.push(elemento)
         }
 
@@ -286,7 +318,9 @@ class listaRenderizable extends listaSimple {
     }
 
     limpiarElemento(elemento) {
-        elemento.querySelector('.contenedorCanvas').querySelector('canvas').remove()
+        const canvas = elemento.querySelector('.contenedorCanvas').querySelector('canvas')
+        if (canvas)
+            canvas.remove()
     }
 
     limpiarElementos() {
@@ -323,8 +357,7 @@ const listas = {
             const presetDibujar = categoriaPresets[menu.categoriaHerramientaActiva][identificador][0]
             const padding = Math.round(window.innerHeight / 1080 * 6)
             const grosorOriginal = presetDibujar.trazo.grosor
-            const tamanioCanvas = canvas.getBoundingClientRect()
-            presetDibujar.trazo.grosor = Math.round(tamanioCanvas.height / 100 * 15)
+            presetDibujar.trazo.grosor = Math.round(canvas.offsetHeight / 100 * 15)
             presetDibujar.renderizarPreset({ canvas, recalcularTrayectos: true, paddingHorizontal: padding, paddingVertical: padding })
             presetDibujar.trazo.grosor = grosorOriginal
         }
@@ -343,11 +376,7 @@ const listas = {
     listaValores: new listaSimple({
         lista: document.getElementById('listaValoresPreset'),
         categorias: ['seccionCategoria'],
-        nombre: 'listaValores ',
+        nombre: 'listaValores',
         controles: true,
-        funcionRenderizar: (identificador, canvas) => {
-            renderizarPreVisualizacionPreset(categoriaPresets.todos[identificador], canvas)
-        }
     }),
 }
- 

@@ -13,7 +13,7 @@ function plegarDesplegar(idDuenio) {
     }
 }
 
-function plegar(idDuenio) {
+function desplegar(idDuenio) {
     const carpeta = document.getElementById(idDuenio)
     if (carpeta.classList.contains('plegado')) {
         carpeta.classList.remove('plegado')
@@ -21,7 +21,7 @@ function plegar(idDuenio) {
     }
 }
 
-function desplegar(idDuenio) {
+function plegar(idDuenio) {
     const carpeta = document.getElementById(idDuenio)
     if (carpeta.classList.contains('desplegado')) {
         carpeta.classList.remove('desplegado')
@@ -133,7 +133,7 @@ const renderizar = (preset) => {
     preset.renderizarPreset({
         canvas: document.getElementById('presentacionPresetActual').querySelector('canvas'),
         recalcularTrayectos: true,
-        cantPuntos: 50,
+        cantPuntos: 25,
         paddingHorizontal: 15,
         paddingVertical: 45,
     })
@@ -370,10 +370,11 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
     for (const actual of valor.listaSelecciones) {
         listaSeleccionables.insertAdjacentHTML('beforeend', `
             <button type="button" data-idtrazo="${menu.idPresetActivo}" class="valorSeleccionable" data-identificador="${actual}" id="${valor.nombreCompleto + actual}" onclick="
-                 menu.trazoActivo.${valor.accesoVariable} = '${actual}' ;
-                 renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]); 
-                 carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValoresHtml('${actual}');
-                 renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]);
+                menu.trazoActivo.${valor.accesoVariable} = '${actual}' ;
+                renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]); 
+                carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValoresHtml('${actual}');
+                renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]);
+                listas.listaValores.onscroll();
               ">
                 <p>${actual}</p>
             </button>
@@ -399,8 +400,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
     }
     if (valor.preVisualizable) {
         const canvasPresentacion = document.querySelector('#' + valor.nombreCompleto + 'Canvas')
-        const canvasPresData = canvasPresentacion.getBoundingClientRect()
-        lienzoPresentacion = lienzos.obtener({ canvas: canvasPresentacion, largo: canvasPresData.width * 2, alto: canvasPresData.height * 2 })
+        lienzoPresentacion = lienzos.obtener({ canvas: canvasPresentacion, largo: canvasPresentacion.offsetWidth * 2, alto: canvasPresentacion.offsetHeight * 2 })
 
         parametrosLista.funcionRenderizar = (identificador, canvas) => {
             valor.funcionRenderizar(
@@ -485,7 +485,8 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValor(); 
                           " 
                           onchange="
-                          renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)])
+                          renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
+                          ${valor.onchangeExepcional}
                           ">
                      </div>
                  <button type="button" class="botonSuma" data-idtrazo = "${menu.idPresetActivo}"
@@ -575,7 +576,7 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
 
             </div>
             <button class="plegarDesplegarConjunto" type="button" onclick="
-                let listaAlgo = this.parentNode
+                let listaAlgo = this.parentNode;
                 if(listaAlgo.classList.contains('abierto')){
                     listaAlgo.classList.add('cerrado')
                     listaAlgo.classList.remove('abierto')
@@ -583,6 +584,7 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
                     listaAlgo.classList.remove('cerrado')
                     listaAlgo.classList.add('abierto')
                 }
+                listas.listaValores.onscroll();
             ">
                 <img src="/interfaz/imagenes/flechaLargaVertical.svg" alt="">
             </button>
@@ -645,7 +647,11 @@ function agregarValoresTrazo() {
             `);
 
             document.getElementById('categoriasValoresPreset').querySelector('.lista').insertAdjacentHTML('afterbegin', `
-                <button button type = "button" class="categoriaValor"  data-identificador="${valor.categoria}"  onclick = "mostrarCategoriaValorCorrecta('${valor.categoria}')" >
+                <button button type = "button" class="categoriaValor ${valor.categoria}"  data-identificador="${valor.categoria}"  
+                onclick = "
+                mostrarCategoriaValorCorrecta('${valor.categoria}');
+                listas.listaValores.acomodarEstadoBotones();
+                " >
                     <div class="contenedorCanvas"></div>
                     <p>${valor.categoria}</p>
                 </button>
@@ -714,9 +720,20 @@ function acomodarNombrePreset() {
     }
 }
 function mostrarCategoriaValorCorrecta(categoria) {
-    document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'none'
+    const categoriaOriginal = menu.categoriaValorSeleccionada
+    const seccionCategoria = document.querySelector('.seccionCategoria.' + categoriaOriginal)
+    seccionCategoria.style.display = 'none'
+    seccionCategoria.parentNode.querySelector('.seccionCategoria.' + categoria).style.display = 'flex'
+
+    const listaBotones = document.getElementById('categoriasValoresPreset').querySelector('.lista')
+
+    const botonViejo = listaBotones.querySelector('.categoriaValor.' + menu.categoriaValorSeleccionada)
+    const botonNuevo = listaBotones.querySelector('.categoriaValor.' + categoria)
+
+    botonViejo.classList.remove('activa')
+    botonNuevo.classList.add('activa')
+
     menu.categoriaValorSeleccionada = categoria
-    document.querySelector('.seccionCategoria.' + menu.categoriaValorSeleccionada).style.display = 'flex'
 }
 //#endregion
 //#endregion
@@ -747,7 +764,6 @@ class listaValorBoton {
     }
 }
 let listaBotones = undefined
-
 function mostrarValoresCorrectos() {
     //#region esconder valores especificos
     const debeEsconder = (valor) => {
@@ -811,10 +827,24 @@ function mostrarValoresCorrectos() {
     if (botonSeleccionadoTapado)
         primerBotonVisible.click()
     //#endregion
+    listas.listaValores.onscroll()
 }
 
+
+
 function cambiarHerramientaActiva(categoriaHerramientaActiva) {
+    //#region aomodar css
+    const listaBotones = document.getElementById('seleccionHerramientas').querySelector('.contenido')
+    const herramientaAnterior = listaBotones.querySelector('.categoriaSuperHerramienta.' + menu.categoriaHerramientaActiva)
+    const herramientaNueva = listaBotones.querySelector('.categoriaSuperHerramienta.' + categoriaHerramientaActiva)
+
+    herramientaAnterior.classList.remove('activa')
+    herramientaNueva.classList.add('activa')
+
+    //#endregion
     if (!menu.tiposHerramientas.includes(categoriaHerramientaActiva)) return
+
+    //#region acomodar html y gestionMenu
     const desplegable = document.getElementById('categoriasHerramienta')
     if (desplegable.classList.contains('plegado'))
         desplegable.querySelector('button.boton').onclick()
@@ -826,10 +856,11 @@ function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     menu.categoriaHerramientaActiva = categoriaHerramientaActiva
     cambiarSubCategoriaHerramientaActiva('todos')
     mostrarValoresCorrectos();
+    //#endregion
 }
 
 function cambiarSubCategoriaHerramientaActiva(subCategoria) {
-    plegar('configuracionPreset');
+    desplegar('configuracionPreset');
     mostrarSubCategoriaPreset(subCategoria)
     menu.subCategoriaHerramientaActiva = subCategoria
     document.getElementById('nombreCantidadSubCategoriaActual').innerHTML = subCategoria.slice(0, 1).toUpperCase() + subCategoria.slice(1) + ' (' + categoriaPresets[menu.categoriaHerramientaActiva][subCategoria].length + ')'
@@ -838,9 +869,20 @@ function cambiarSubCategoriaHerramientaActiva(subCategoria) {
     listas.listaSubCategPreset.onscroll()
 }
 
+function acomodarAccesoRapidoGrosor() {
+    const carpetaGrosor = document.getElementById('accesoRapidoGrosor')
+    const presetActivo = categoriaPresets.todos[menu.idPresetActivo]
+    carpetaGrosor.querySelector('.valorParametro').innerHTML = presetActivo.trazo.grosor
+    carpetaGrosor.querySelector('input').value = presetActivo.trazo.grosor
+    carpetaGrosor.querySelector('input').min = carpetasValoresTrazo['grosor'].range.min
+    carpetaGrosor.querySelector('input').max = carpetasValoresTrazo['grosor'].range.max
+
+}
+
 function cambiarPresetActivo(id) {
-    plegar('configuracionPreset');
+    desplegar('configuracionPreset');
     menu.cambiarPresetActivo(id);
     actualizarValoresHtml()
+    acomodarAccesoRapidoGrosor()
 }
 

@@ -81,21 +81,133 @@
         </div>
     </div>
 
-    <div class="desplegable desplegado" id="seleccionHerramientas">
+    <div class="desplegable desplegado desplegableDeslizable" id="seleccionHerramientas">
         <div class=" contenido sombreadoGeneral">
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('cursor')"> cursor </button>
-            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('pinceles')"> pincel </button>
-            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('borradores')"> borradores
-            </button>
-            <button type="button" class="herramienta" onclick="cambiarHerramientaActiva('figuras')"> figura </button>
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('recorte')"> recorte </button>
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('balde')"> balde </button>
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('lazo')"> lazo </button>
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')"> difuminar </button>
+            <button type="button" class="herramienta categoriaSuperHerramienta cursor"
+                onclick="cambiarHerramientaActiva('cursor')">cursor</button>
+            <button type="button" class="herramienta categoriaSuperHerramienta pinceles"
+                onclick="cambiarHerramientaActiva('pinceles')">pinceles</button>
+            <button type="button" class="herramienta categoriaSuperHerramienta borradores"
+                onclick="cambiarHerramientaActiva('borradores')">borradores</button>
+            <button type="button" class="herramienta categoriaSuperHerramienta figuras"
+                onclick="cambiarHerramientaActiva('figuras')">Figuras </button>
+            <button type="button" class="herramienta categoriaSuperHerramienta recorte"
+                onclick="cambiarHerramientaActiva('recorte')"> recorte </button>
+            <button type="button" class="herramienta categoriaSuperHerramienta balde"
+                onclick="cambiarHerramientaActiva('balde')"> balde </button>
+            <button type="button" class="herramienta categoriaSuperHerramienta lazo"
+                onclick="cambiarHerramientaActiva('lazo')"> lazo </button>
+            <button type="button" class="herramienta categoriaSuperHerramienta difuminar"
+                onclick="cambiarHerramientaActiva('difuminar')"> difuminar </button>
         </div>
         <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('seleccionHerramientas')">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
         </button>
+    </div>
+
+    <div class="desplegable desplegado desplegableDeslizable" id="seleccionRapida">
+        <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('seleccionRapida')">
+            <img src="/interfaz/imagenes/flechita.svg" alt="">
+        </button>
+        <div class=" contenido sombreadoGeneral">
+            <div class="desplegable plegado" id="grosorPrincipal">
+                <button class="boton sombreadoGeneral herramienta" type="button" onclick="
+                    plegarDesplegar('grosorPrincipal')
+                    plegar('configuracionPreset')
+                    ">
+                    <img src="/interfaz/imagenes/" alt="">
+                    <p>Grosor</p>
+                </button>
+
+                <div class=" contenido sombreadoGeneral">
+
+                    <div class="valorPreset vertical" id="accesoRapidoGrosor">
+                        <div class="configuracionValor">
+                            <div class="texto">
+                                <p class="valorParametro"></p>
+                            </div>
+                            <div class="inputs">
+                                <button type="button" class="botonResta" onclick="
+                                    menu.trazoActivo.grosor = carpetasValoresTrazo['grosor'].restarPaso(menu.idPresetActivo)
+                                    renderizar(categoriaPresets.todos[menu.idPresetActivo])
+                                    renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
+                                    document.getElementById('accesoRapidoGrosor').querySelector('input').value = carpetasValoresTrazo['grosor'].range.value
+                                    document.getElementById('accesoRapidoGrosor').querySelector('.valorParametro').innerHTML = carpetasValoresTrazo['grosor'].range.value
+                                    ">
+                                    -
+                                </button>
+                                <div class="rangeCaja inputRange">
+                                    <input type="range" class="range" min="1" min="300" onchange="
+                                        renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
+                                        carpetasValoresTrazo['grosor'].valorActual.innerHTML = this.value;
+                                        carpetasValoresTrazo['grosor'].range.value = this.value;
+                                    " oninput=" 
+                                        menu.trazoActivo.grosor = Number(this.value) ;
+                                        renderizar(categoriaPresets.todos[Number(menu.idPresetActivo)]) ;
+                                        carpetasValoresTrazo['grosor'].actualizarValor();
+                                        this.parentNode.parentNode.parentNode.querySelector('.valorParametro').innerHTML = this.value
+                                    ">
+                                </div>
+                                <button type="button" class="botonSuma" onclick="
+                                    menu.trazoActivo.grosor = carpetasValoresTrazo['grosor'].sumarPaso(menu.idPresetActivo) 
+                                    renderizar(categoriaPresets.todos[menu.idPresetActivo])
+                                    renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
+                                    document.getElementById('accesoRapidoGrosor').querySelector('input').value = carpetasValoresTrazo['grosor'].range.value
+                                    document.getElementById('accesoRapidoGrosor').querySelector('.valorParametro').innerHTML = carpetasValoresTrazo['grosor'].range.value
+                                ">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="desplegable plegado" id="colorPrincipal">
+                <button class="boton sombreadoGeneral herramienta" type="button" onclick="
+                    plegarDesplegar('colorPrincipal')
+                    plegar('configuracionPreset')
+                    ">
+                    <div class="resentacionColor">
+                        <div class="color"></div>
+                    </div>
+                    <p>Color</p>
+                </button>
+
+                <div class=" contenido sombreadoGeneral">
+
+
+                    
+                </div>
+            </div>
+
+
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+                <img src="/interfaz/imagenes/" alt="">
+                <p>color</p>
+            </button>
+            <button type="button" class="herramienta " onclick="plegarDesplegar('configuracionPreset')">
+                <img src="/interfaz/imagenes/" alt="">
+                <p>parametros</p>
+            </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+                <img src="/interfaz/imagenes/" alt="">
+                <p>alternar</p>
+            </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+                <img src="/interfaz/imagenes/undoRedoAntiHorario.svg" alt="">
+                <p>redo</p>
+            </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+                <img src="/interfaz/imagenes/undoRedoHorario.svg" alt="">
+                <p>undo</p>
+            </button>
+            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+                <img src="/interfaz/imagenes/" alt="">
+                <p>capas</p>
+            </button>
+        </div>
+
     </div>
 
     <div class="desplegable desplegado alejado" id="configuracionPreset">
@@ -122,10 +234,13 @@
                         </button>
                     </div>
                 </div>
-                <div class="valoresPreset" id="listaValoresPreset">
+                <div class="valoresPreset" id="listaValoresPreset" onscroll="listas.listaValores.onscroll()">
                     <div class="seccionCategoria config">
 
-                        <div class="valorPreset config" id="cambioNombrePreset">
+                        <div class="valorPreset config" id="cambioNombrePreset" onclick="
+                mostrarCategoriaValorCorrecta('config');
+                listas.listaValores.acomodarEstadoBotones();
+                ;">
                             <div class="configuracionValor">
                                 <div class="texto">
                                     <p class="nombreValor">Nombre De Preset</p>
