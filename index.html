@@ -141,9 +141,9 @@
                                         renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
                                         carpetasValoresTrazo['grosor'].valorActual.innerHTML = this.value;
                                         carpetasValoresTrazo['grosor'].range.value = this.value;
+                                        renderizar(categoriaPresets.todos[Number(menu.idPresetActivo)]) ;
                                     " oninput=" 
                                         menu.trazoActivo.grosor = Number(this.value) ;
-                                        renderizar(categoriaPresets.todos[Number(menu.idPresetActivo)]) ;
                                         carpetasValoresTrazo['grosor'].actualizarValor();
                                         this.parentNode.parentNode.parentNode.querySelector('.valorParametro').innerHTML = this.value
                                     ">
@@ -177,7 +177,7 @@
                 <div class=" contenido sombreadoGeneral">
 
 
-                    
+
                 </div>
             </div>
 
