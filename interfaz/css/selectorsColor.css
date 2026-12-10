@@ -165,7 +165,6 @@
         hsl(var(--hue), 100%, 50%);
 }
 
-
 .cuadradoSV .bolitaSelector {
     pointer-events: none;
     --color: rgb(calc(255 - var(--red)),

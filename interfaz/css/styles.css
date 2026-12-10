@@ -1345,7 +1345,86 @@ button img {
 
 .paleta {
     background-color: var(--colorTercearioPanel);
+    gap: calc(var(--px) * 5);
+    padding: calc(var(--px) * 4);
 }
+
+.paleta .accesoColores {
+    height: 100%;
+    width: 100%;
+    border: var(--colorCuartarioPanel) calc(var(--px) * 3) solid;
+    border-radius: calc(var(--px) * 5);
+}
+
+.paleta .selectorRapido {
+    height: calc(var(--px) * 55);
+    width: 100%;
+    border: var(--colorCuartarioPanel) calc(var(--px) * 3) solid;
+    border-radius: calc(var(--px) * 5);
+}
+
+.paleta .accesoColores .acciones {
+    height: calc(var(--px) * 55);
+    width: 100%;
+    background-color: var(--colorQuintoPanel);
+    display: flex;
+    align-items: center;
+    padding-left: calc(var(--px) * 16);
+    padding-right: calc(var(--px) * 8);
+    padding-block: calc(var(--px) * 8);
+    display: flex;
+    justify-content: space-between;
+}
+
+.paleta .accesoColores .acciones p {
+    font-size: calc(var(--px) * 22);
+    letter-spacing: calc(var(--px) * 2);
+    color: var(--colorFuente);
+}
+
+.paleta .accesoColores .acciones .botones {
+    height: 100%;
+    width: fit-content;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: end;
+    gap: calc(var(--px) * 8);
+}
+
+.coloresSeleccionados {
+    display: flex;
+    height: 100%;
+    width: fit-content;
+}
+
+.colorSeleccionado {
+    overflow: hidden;
+    height: 100%;
+    border: calc(var(--px) * 3) solid var(--colorCaracteristico);
+    aspect-ratio: 1;
+    background-image: var(--fondoPng);
+}
+
+#colorPrimarioSeleccionado {
+    border-radius: calc(var(--px) * 6) 0 0 calc(var(--px) * 6);
+}
+
+#colorSecundarioSeleccionado {
+    border-radius: 0 calc(var(--px) * 6) calc(var(--px) * 6) 0;
+}
+
+.color {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 17, 255, 0.76);
+}
+
+.accionPaletas {
+    height: 100%;
+    aspect-ratio: 1/1;
+    background-color: red;
+}
+
 
 .inputsColor {
     gap: calc(var(--px) * 8);

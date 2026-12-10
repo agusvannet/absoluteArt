@@ -153,7 +153,6 @@ body.addEventListener('pointerup', (e) => {
     menu.funcionPointermove = undefined;
     menu.funcionPointerup = undefined;
 
-
     menu.nombreElementoClickeado = undefined;
     menu.tipoElementoClickeado = undefined;
     menu.clickeando = false;

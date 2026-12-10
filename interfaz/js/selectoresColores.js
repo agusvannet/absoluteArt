@@ -23,6 +23,7 @@ class selectorColor {
         cuadradoSV = true,
         hexaDecimal = true,
         ubicacionCrear = 'afterbegin', // afterbegin beforeend  
+        rgbaOriginal = { r: 255, g: 162, b: 0, a: 1 },
         accionCambio = (r, g, b, alpha) => {
             console.log(r, g, b, alpha)
         }
@@ -64,7 +65,7 @@ class selectorColor {
             alpha: 1
         }
         this.agregarSelector()
-        this.actualizarColoresCss()
+        this.setearColores(rgbaOriginal)
     }
     static colorHexaRgba(hex) {
         const h = hex.replace('#', '');
@@ -495,8 +496,10 @@ const selectoresColor = {
     colorPrincipal: new selectorColor({
         carpeta: document.getElementById('colorPrincipal').querySelector('.contenido').querySelector('.inputsColor'),
         nombre: 'colorPrincipal',
+        rgbaOriginal: { r: 255, g: 162, b: 0, a: 1 },
         accionCambio: (r, g, b, a) => {
             document.getElementById('colorPrincipalBoton').querySelector('.color').style.backgroundColor = "rgba(" + r + "," + g + ", " + b + ", " + a + ")"
+            document.getElementById('colorPrimarioSeleccionado').querySelector('.color').style.backgroundColor = "rgba(" + r + "," + g + ", " + b + ", " + a + ")"
         }
     })
 }
