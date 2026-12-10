@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="/interfaz/css/variables.css">
     <link rel="stylesheet" href="/interfaz/css/styles.css">
     <link rel="stylesheet" href="/interfaz/css/botonesLista.css">
+    <link rel="stylesheet" href="/interfaz/css/selectorsColor.css">
+    <link rel="stylesheet" href="/interfaz/css/inputsRange.css">
     <title>AbsoluteArt - Pizarron</title>
 </head>
 
@@ -131,29 +133,31 @@
                                     menu.trazoActivo.grosor = carpetasValoresTrazo['grosor'].restarPaso(menu.idPresetActivo)
                                     renderizar(categoriaPresets.todos[menu.idPresetActivo])
                                     renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
-                                    document.getElementById('accesoRapidoGrosor').querySelector('input').value = carpetasValoresTrazo['grosor'].range.value
+                                    seterValue(document.getElementById('accesoRapidoGrosor').querySelector('input'), carpetasValoresTrazo['grosor'].range.value)
                                     document.getElementById('accesoRapidoGrosor').querySelector('.valorParametro').innerHTML = carpetasValoresTrazo['grosor'].range.value
                                     ">
                                     -
                                 </button>
-                                <div class="rangeCaja inputRange">
-                                    <input type="range" class="range" min="1" min="300" onchange="
+                                <div class="rangeCaja inputRange vertical">
+                                    <input type="range" class="range vertical" min="1" min="300" onchange="
                                         renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
                                         carpetasValoresTrazo['grosor'].valorActual.innerHTML = this.value;
-                                        carpetasValoresTrazo['grosor'].range.value = this.value;
                                         renderizar(categoriaPresets.todos[Number(menu.idPresetActivo)]) ;
+                                        seterValue(carpetasValoresTrazo['grosor'].range, this.value)
                                     " oninput=" 
                                         menu.trazoActivo.grosor = Number(this.value) ;
                                         carpetasValoresTrazo['grosor'].actualizarValor();
                                         this.parentNode.parentNode.parentNode.querySelector('.valorParametro').innerHTML = this.value
+                                        acomodarProgresoRange(this)
                                     ">
                                 </div>
                                 <button type="button" class="botonSuma" onclick="
                                     menu.trazoActivo.grosor = carpetasValoresTrazo['grosor'].sumarPaso(menu.idPresetActivo) 
                                     renderizar(categoriaPresets.todos[menu.idPresetActivo])
                                     renderizarPreVisualizacionPreset(categoriaPresets.todos[menu.idPresetActivo])
-                                    document.getElementById('accesoRapidoGrosor').querySelector('input').value = carpetasValoresTrazo['grosor'].range.value
+                                    seterValue(document.getElementById('accesoRapidoGrosor').querySelector('input'), carpetasValoresTrazo['grosor'].range.value)
                                     document.getElementById('accesoRapidoGrosor').querySelector('.valorParametro').innerHTML = carpetasValoresTrazo['grosor'].range.value
+                                    
                                 ">
                                     +
                                 </button>
@@ -163,27 +167,31 @@
                 </div>
             </div>
 
-            <div class="desplegable plegado" id="colorPrincipal">
-                <button class="boton sombreadoGeneral herramienta" type="button" onclick="
-                    plegarDesplegar('colorPrincipal')
-                    plegar('configuracionPreset')
-                    ">
-                    <div class="resentacionColor">
-                        <div class="color"></div>
-                    </div>
-                    <p>Color</p>
-                </button>
-
+            <div class="desplegable desplegado" id="colorPrincipal">
                 <div class=" contenido sombreadoGeneral">
+                    <div class="tituloBoton">
+                        <p>Color Principal</p>
+                        <button type="button" onclick="plegarDesplegar('colorPrincipal')">
+                            <img src="interfaz/imagenes/flechita.svg" alt="">
+                        </button>
+                    </div>
+                    <div class="selectoresColor">
+                        <div class="paleta">
 
-
-
+                        </div>
+                        <div class="inputsColor">
+                        </div>
+                    </div>
                 </div>
             </div>
 
-
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
-                <img src="/interfaz/imagenes/" alt="">
+            <button type="button" class="herramienta" id="colorPrincipalBoton" onclick="
+                plegarDesplegar('colorPrincipal')
+                plegar('configuracionPreset')
+            ">
+                <div class="resentacionColor">
+                    <div class="color"></div>
+                </div>
                 <p>color</p>
             </button>
             <button type="button" class="herramienta " onclick="plegarDesplegar('configuracionPreset')">
@@ -238,9 +246,9 @@
                     <div class="seccionCategoria config">
 
                         <div class="valorPreset config" id="cambioNombrePreset" onclick="
-                mostrarCategoriaValorCorrecta('config');
-                listas.listaValores.acomodarEstadoBotones();
-                ;">
+                            mostrarCategoriaValorCorrecta('config');
+                            listas.listaValores.acomodarEstadoBotones();
+                            ;">
                             <div class="configuracionValor">
                                 <div class="texto">
                                     <p class="nombreValor">Nombre De Preset</p>
@@ -282,8 +290,10 @@
     <script src="/js/presets.js"></script>
 
     <script src="/interfaz/js/gestionMenu.js"></script>
+    <script src="/interfaz/js/valoresTrazo.js"></script>
     <script src="/interfaz/js/interfaz.js"></script>
     <script src="/interfaz/js/listas.js"></script>
+    <script src="/interfaz/js/selectoresColores.js"></script>
     <script src="/interfaz/js/inicializarInterfaz.js"></script>
 </body>
 

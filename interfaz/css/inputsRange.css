@@ -1,0 +1,84 @@
+input[type="range"] {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    background-color: transparent;
+    border-radius: calc(var(--px) * 234);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+::-webkit-slider-runnable-track {
+    height: calc(var(--px) * 7);
+    width: calc(var(--px) * 7);
+    background: linear-gradient(90deg, var(--colorInputRange) calc(var(--progreso) + 0.5%), var(--fondoInputRange) var(--progreso));
+    border-radius: calc(var(--px) * 1000);
+}
+
+.vertical::-webkit-slider-runnable-track {
+    background: linear-gradient(0deg, var(--colorInputRange) calc(var(--progreso) + 0.5%), var(--fondoInputRange) var(--progreso));
+}
+
+::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    margin-top: auto;
+    transform: translateY(-25%);
+    height: calc(var(--px) * 16);
+    width: calc(var(--px) * 16);
+    background-color: var(--colorBolitaRange);
+    border-radius: 100%;
+}
+
+.vertical::-webkit-slider-thumb {
+    margin-top: unset;
+    margin-left: auto;
+    transform: translateX(-25%);
+}
+
+::-webkit-slider-thumb:hover {
+    cursor: grab;
+    background-color: color-mix(in srgb, var(--colorBolitaRange) 90%, var(--colorFuenteOpuesta));
+}
+
+::-webkit-slider-runnable-track:hover {
+    cursor: grab;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--colorInputRange) 90%, var(--colorFuenteOpuesta)) calc(var(--progreso) + 0.5%), var(--fondoInputRange) var(--progreso));
+}
+
+.vertical::-webkit-slider-runnable-track:hover {
+    background:
+        url(--fondoPng),
+        linear-gradient(0deg, color-mix(in srgb, var(--colorInputRange) 90%, var(--colorFuenteOpuesta)) calc(var(--progreso) + 0.5%), var(--fondoInputRange) var(--progreso));
+}
+
+::-webkit-slider-thumb:active,
+::-webkit-slider-thumb:focus,
+::-webkit-slider-runnable-track:active {
+    cursor: grabbing !important;
+}
+
+
+.colorEspecifico::-webkit-slider-runnable-track {
+    background:
+        var(--colorInputRange),
+        var(--fondoPng);
+}
+
+.colorEspecifico.vertical::-webkit-slider-runnable-track {
+    background:
+        var(--colorInputRange),
+        var(--fondoPng);
+}
+
+.colorEspecifico::-webkit-slider-runnable-track:hover {
+    background:
+        var(--colorInputRange),
+        var(--fondoPng);
+}
+
+.colorEspecifico.vertical::-webkit-slider-runnable-track:hover {
+    background:
+        var(--colorInputRange),
+        var(--fondoPng);
+}

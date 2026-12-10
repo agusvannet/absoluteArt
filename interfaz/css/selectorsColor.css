@@ -1,0 +1,180 @@
+.contenedorRuedaHSV {
+    width: 90%;
+    aspect-ratio: 1;
+    border-radius: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.ruedaHSV {
+    width: 100%;
+    aspect-ratio: 1;
+    background:
+        conic-gradient(from 90deg,
+            red,
+            yellow,
+            lime,
+            aqua,
+            blue,
+            magenta,
+            red);
+
+    border-radius: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    mask-image: radial-gradient(circle, transparent 54%, black 55%);
+    box-sizing: border-box;
+    position: relative;
+    cursor: pointer;
+}
+
+.interiorRuedaHsv {
+    box-sizing: border-box;
+    position: absolute;
+    width: 76%;
+    border-radius: 100%;
+    aspect-ratio: 1;
+    background-color: transparent;
+    z-index: 100000;
+}
+
+.contenedorCanales {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: calc(var(--px) * 10);
+}
+
+.inputsColor>.contenedorCanales {
+    background-color: var(--colorTercearioPanel);
+    padding: calc(var(--px) * 10);
+    border-radius: calc(var(--px) * 10);
+}
+
+.contenedorInputColor {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+    width: 100%;
+    height: calc(var(--px) * 30);
+    gap: calc(var(--px) * 10);
+    align-items: center;
+}
+
+.contenedorInputColor .inputs {
+    width: 100%;
+    display: flex;
+    gap: calc(var(--px) * 10);
+    height: 100%;
+}
+
+.contenedorInputColor .inputs .inputRange {
+    display: flex;
+    width: 100%;
+}
+
+.contenedorInputColor .inputs button {
+    height: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-content: center;
+    justify-content: center;
+    background-color: var(--colorCaracteristico);
+    border-radius: 100%;
+    color: var(--colorFuente);
+}
+
+.contenedorInputColor .valorRange {
+    display: flex;
+    height: 100%;
+    width: 20%;
+    font-size: calc(var(--px) * 16);
+    letter-spacing: calc(var(--px) * 1);
+    font-weight: 450;
+    justify-content: center;
+    align-items: center;
+}
+
+.separadorCanales {
+    width: 90%;
+    height: calc(var(--px) * 5);
+    background-color: var(--colorBordeadoMasSuave);
+    border-radius: calc(var(--px) * 10);
+}
+
+.barritaSelectorRueda {
+    width: 100%;
+    height: 12%;
+    display: flex;
+    justify-content: end;
+    transform: rotate(var(--rotacionHue));
+    pointer-events: none;
+}
+
+.contenedorBolita {
+    box-sizing: border-box;
+    height: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.contenedorBolita .bolitaSelector {
+    height: 60%;
+    pointer-events: none;
+    mix-blend-mode: difference;
+}
+
+.bolitaSelector {
+    --color: var(--colorFuenteOpuesta);
+    aspect-ratio: 1;
+    border: calc(var(--px) * 3) solid var(--color);
+    box-shadow:
+        var(--color) 0 0 calc(var(--px) * 2) calc(var(--px) * 1),
+        var(--color) 0 0 calc(var(--px) * 2) calc(var(--px) * 1) inset;
+    border-radius: 100%;
+}
+
+.cuadradoSV:hover {
+    pointer-events: auto;
+    cursor: pointer;
+    background:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, transparent),
+        hsl(var(--hue), 100%, 50%);
+    ;
+}
+
+.cuadradoSV {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 10000000;
+    width: 50%;
+    aspect-ratio: 1;
+    background:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, transparent),
+        hsl(var(--hue), 100%, 50%);
+}
+
+
+.cuadradoSV .bolitaSelector {
+    pointer-events: none;
+    --color: rgb(calc(255 - var(--red)),
+            calc(255 - var(--green)),
+            calc(255 - var(--blue)));
+    display: flex;
+    position: absolute;
+    top: calc(var(--brillo) - 50%);
+    left: calc(var(--saturacion) - 7.5%);
+    height: 15%;
+    position: relative;
+}

@@ -29,6 +29,15 @@ function plegar(idDuenio) {
     }
 }
 
+function acomodarProgresoRange(range) {
+    range.style.setProperty('--progreso', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
+}
+
+function seterValue(range, valor) {
+    range.value = valor
+    acomodarProgresoRange(range)
+}
+
 function agregarCarpetaBotonesCategoriaPreset(subCategoria, categoria) {
     let ubicacion = document.getElementById('listaPresets').getElementsByClassName('lista')[0]
     if (!ubicacion.querySelector('.categoriaPreset.' + categoria)) {
@@ -228,7 +237,7 @@ class carpetaValorTrazoNumerico extends carpetaValor {
     }
     sumarPaso() {
         const valor = Number(this.range.value)
-        this.range.value = Math.min(Number(this.range.max), valor + Number(this.range.step))
+        seterValue(this.range, Math.min(Number(this.range.max), valor + Number(this.range.step)))
         this.valorActual.innerHTML = this.range.value
 
         return Number(this.range.value)
@@ -236,7 +245,7 @@ class carpetaValorTrazoNumerico extends carpetaValor {
 
     restarPaso() {
         const valor = Number(this.range.value)
-        this.range.value = Math.max(Number(this.range.min), valor - Number(this.range.step))
+        seterValue(this.range, Math.max(Number(this.range.min), valor - Number(this.range.step)))
         this.valorActual.innerHTML = this.range.value
         return Number(this.range.value)
     }
@@ -246,7 +255,7 @@ class carpetaValorTrazoNumerico extends carpetaValor {
     }
 
     actualizarNumerosHtml() {
-        this.range.value = categoriaPresets.todos[menu.idPresetActivo].trazo.obtenerValorString(this.valorProcedencia.accesoVariable)
+        seterValue(this.range, categoriaPresets.todos[menu.idPresetActivo].trazo.obtenerValorString(this.valorProcedencia.accesoVariable))
         this.actualizarValor()
     }
 
@@ -287,7 +296,7 @@ class carpetaConjunto {
     }
     setearValoresIndividuales() {
         for (const actual of this.carpetasHijas) {
-            actual.range.value = this.rangeJefe.value
+            seterValue(actual.range, this.rangeJefe.value)
         }
     }
     actualizarValoresHtml() {
@@ -300,7 +309,7 @@ class carpetaConjunto {
             actual.actualizarValoresHtml()
         }
         valorPromedio = (valorPromedio / this.carpetasHijas.length).toFixed(2)
-        this.rangeJefe.value = valorPromedio
+        seterValue(this.rangeJefe, valorPromedio)
         this.valorActualJefe.innerHTML = valorPromedio
         this.contenedorInputs.dataset.idTrazo = menu.idPresetActivo
         this.contenedorInputs.dataset.idtrazo = menu.idPresetActivo
@@ -480,6 +489,7 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                          <div class="rangeCaja inputRange">
                          <input type="range" class="range" data-idtrazo = "${menu.idPresetActivo}"
                          oninput = "
+                            acomodarProgresoRange(this)
                             menu.trazoActivo.${valor.accesoVariable} = Number(this.value) ;
                             renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]) ;
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValor(); 
@@ -873,10 +883,11 @@ function acomodarAccesoRapidoGrosor() {
     const carpetaGrosor = document.getElementById('accesoRapidoGrosor')
     const presetActivo = categoriaPresets.todos[menu.idPresetActivo]
     carpetaGrosor.querySelector('.valorParametro').innerHTML = presetActivo.trazo.grosor
-    carpetaGrosor.querySelector('input').value = presetActivo.trazo.grosor
-    carpetaGrosor.querySelector('input').min = carpetasValoresTrazo['grosor'].range.min
-    carpetaGrosor.querySelector('input').max = carpetasValoresTrazo['grosor'].range.max
-
+    const range = carpetaGrosor.querySelector('input')
+    range.value = presetActivo.trazo.grosor
+    range.min = carpetasValoresTrazo['grosor'].range.min
+    range.max = carpetasValoresTrazo['grosor'].range.max
+    acomodarProgresoRange(range)
 }
 
 function cambiarPresetActivo(id) {

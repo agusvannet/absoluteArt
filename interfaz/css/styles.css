@@ -735,7 +735,7 @@ button:hover {
 .valoresPreset .inputs .rangeCaja {
     width: 100%;
     height: 100%;
-    border-radius: 100px;
+    border-radius: 1000px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -743,11 +743,22 @@ button:hover {
     background-color: rgba(0, 0, 0, 0.15);
 }
 
+.rangeCaja {
+    background-color: rgba(0, 0, 0, 0.15);
+    padding-inline: calc((var(--px) * 8));
+    border-radius: 1000px;
+}
+
+.rangeCaja.vertical {
+    background-color: unset;
+    padding-inline: unset;
+    border-radius: 1000px;
+}
+
 .valoresPreset .inputs .rangeCaja input,
 input[type="range"] {
     width: 100%;
-
-    accent-color: var(--colorCaracteristico) ;
+    accent-color: var(--colorCaracteristico);
 }
 
 #listaValoresPreset {
@@ -1258,7 +1269,7 @@ button img {
 
 #seleccionRapida .contenido .desplegable .contenido {
     position: absolute;
-    bottom: calc(100% + var(--px) * var(--padingGeneral) * 1);
+    bottom: calc(100% + var(--px) * var(--padingGeneral));
     left: 50%;
     transform: calc(translateX(-50%) - 3 * var(--px));
     border: calc(var(--px) * 2) solid var(--colorCaracteristico);
@@ -1268,7 +1279,7 @@ button img {
     box-sizing: border-box;
 }
 
-#colorPrincipal .resentacionColor {
+.resentacionColor {
     height: 100%;
     aspect-ratio: 1/1;
     border: calc(var(--px) * 2) solid var(--colorCaracteristico);
@@ -1284,4 +1295,85 @@ button img {
     width: 100%;
     height: 100%;
     background-color: rgba(255, 0, 0, 0.25);
+}
+
+#colorPrincipal {
+    position: absolute;
+    transform: translateX(-50%);
+    left: 50%;
+    bottom: calc(100% + var(--px) * var(--padingGeneral) * 1.5);
+
+}
+
+#seleccionRapida .contenido #colorPrincipal .contenido {
+    box-sizing: border-box;
+    width: calc(var(--px) * 740);
+    height: calc(var(--px) * 725);
+    padding: calc(var(--px) * 8);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(var(--px) * 8);
+}
+
+#seleccionRapida .contenido #colorPrincipal .contenido .tituloBoton {
+    width: 100%;
+    height: calc(var(--px) * 40);
+    display: flex;
+    justify-content: space-between;
+    gap: calc(var(--px) * 8);
+}
+
+.selectoresColor {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    gap: calc(var(--px) * 8);
+}
+
+.inputsColor,
+.paleta {
+    width: 50%;
+    height: 100%;
+    border-radius: calc(var(--px) * 5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.paleta {
+    background-color: var(--colorTercearioPanel);
+}
+
+.inputsColor {
+    gap: calc(var(--px) * 8);
+}
+
+.tituloBoton>* {
+    height: 100%;
+    background-color: var(--colorTercearioPanel);
+    border-radius: calc(var(--px) * 5);
+    padding: calc(var(--px) * 5);
+    box-sizing: border-box;
+}
+
+.tituloBoton>button {
+    aspect-ratio: 1/1;
+}
+
+.tituloBoton>button img {
+    width: 100%;
+    height: 100%;
+}
+
+.tituloBoton>p {
+    width: 100%;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    padding-left: calc(var(--px) * 5);
+    font-size: calc(var(--px) * 22);
+    font-weight: bold;
 }

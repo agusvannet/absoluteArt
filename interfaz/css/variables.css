@@ -14,25 +14,28 @@
     --colorSextoPanel: rgb(109, 109, 109);
     --colorSeptimoPanel: rgb(99, 99, 99);
 
-
     --padingGeneral: 16;
 
     --colorSombraGeneral: rgba(255, 255, 255, 0.25);
     --tamanioSombraGeneral: 10;
 
+    --colorBordeadoMasSuave: rgb(159, 159, 159);
     --colorBordeadoSuave: #6A6A6A;
 
     --tiempoAnimacion: .35s;
 
     --colorFuente: white;
-    --colorFuenteOpuesta: black;
-    --fondoFuenteOpuesta: rgba(116, 116, 116, .5);
+    --colorFuenteOpuesta: rgb(0, 0, 0);
+    --fondoFuenteOpuesta: rgb(116, 116, 116);
+
+    --fondoInputRange: rgb(49, 49, 49);
+    --colorInputRange: var(--colorCaracteristico);
+    --colorBolitaRange: var(--colorInputRange);
 
     --fondoPng: url(/interfaz/imagenes/fondoPng.avif);
     --fondoPngMedioOscuro: url(/interfaz/imagenes/fondoPngMedioOscuro.jpeg);
 
     --zIndexContenidoFugaz: 200;
-
 }
 
 /*
