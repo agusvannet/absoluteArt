@@ -30,6 +30,7 @@
     box-sizing: border-box;
     position: relative;
     cursor: pointer;
+    touch-action: none;
 }
 
 .interiorRuedaHsv {
@@ -163,6 +164,7 @@
         linear-gradient(to top, #000, transparent),
         linear-gradient(to right, #fff, transparent),
         hsl(var(--hue), 100%, 50%);
+    touch-action: none;
 }
 
 .cuadradoSV .bolitaSelector {
@@ -176,4 +178,38 @@
     left: calc(var(--saturacion) - 7.5%);
     height: 15%;
     position: relative;
+}
+
+.selectorHexa {
+    position: absolute;
+    z-index: 10000000;
+    box-sizing: border-box;
+    width: 30%;
+    height: 7.75%;
+    bottom: 16%;
+    border: calc(var(--px) * 3) solid var(--colorCaracteristico);
+    border-radius: calc(var(--px) * 5);
+    background-color: var(--colorPanel);
+    display: flex;
+}
+
+.selectorHexa p {
+    aspect-ratio: 1.2;
+    border-right: calc(var(--px) * 3) solid var(--colorCaracteristico);
+}
+
+.selectorHexa input {
+    width: 100%;
+    aspect-ratio: 1.2;
+    justify-content: center;
+    text-align: center;
+}
+
+.selectorHexa p,
+.selectorHexa input {
+    font-size: calc(var(--px) * 17);
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    font-family: monospace;
 }

@@ -1,32 +1,108 @@
 
-function plegarDesplegar(idDuenio) {
-    const carpeta = document.getElementById(idDuenio)
+class desplegable {
+    constructor({
+        nombre,
+        carpeta,
+        fugaz = false,
+        accionEspecialPlegado = () => { },
+        accionEspecialDeslegado = () => { },
+    }) {
+        this.nombre = nombre;
+        this.carpeta = carpeta;
+        this.fugaz = fugaz;
+        this.accionEspecialPlegado = accionEspecialPlegado;
+        this.accionEspecialDeslegado = accionEspecialDeslegado;
+    }
 
-    if (carpeta.classList.contains('desplegado')) {
-        carpeta.classList.remove('desplegado')
-        carpeta.classList.add('plegado')
-        return false
-    } else {
-        carpeta.classList.remove('plegado')
-        carpeta.classList.add('desplegado')
-        return true
+    static desplegadosFugazes = [];
+    static desplegadosNormales = [];
+    static plegarFugazes(datosClick = document.querySelector('body')) {
+        const elementoClickeado = datosClick.target
+        for (let i = desplegable.desplegadosFugazes.length - 1; i >= 0; i--) {
+            const actual = desplegable.desplegadosFugazes[i]
+            const esHijo = desplegables[actual].carpeta.contains(elementoClickeado)
+            if (!esHijo) {
+                desplegables[actual].plegar()
+            }
+        }
+
+    }
+    static plegarNormales() {
+        for (let i = desplegable.desplegadosNormales.length - 1; i >= 0; i--) {
+            desplegables[desplegable.desplegadosNormales[i]].plegar()
+        }
+
+    }
+
+    cambiarEstado() {
+        if (this.carpeta.classList.contains('desplegado'))
+            this.plegar();
+        else
+            this.desplegar();
+    }
+    plegar() {
+        let indice = undefined
+        if (this.fugaz) {
+            indice = desplegable.desplegadosFugazes.indexOf(this.nombre)
+            if (indice > -1)
+                desplegable.desplegadosFugazes.splice(indice, 1)
+        } else {
+            indice = desplegable.desplegadosNormales.indexOf(this.nombre)
+            if (indice > -1)
+                desplegable.desplegadosNormales.splice(indice, 1)
+        }
+        this.carpeta.classList.remove('desplegado')
+        this.carpeta.classList.add('plegado')
+        this.accionEspecialPlegado()
+    }
+    desplegar() {
+        if (this.fugaz) {
+            desplegable.desplegadosFugazes.push(this.nombre)
+        } else {
+            desplegable.desplegadosNormales.push(this.nombre)
+        }
+        this.carpeta.classList.remove('plegado')
+        this.carpeta.classList.add('desplegado')
+        this.accionEspecialDeslegado()
     }
 }
 
-function desplegar(idDuenio) {
-    const carpeta = document.getElementById(idDuenio)
-    if (carpeta.classList.contains('plegado')) {
-        carpeta.classList.remove('plegado')
-        carpeta.classList.add('desplegado')
-    }
-}
+const desplegables = {
+    configuracionPreset: new desplegable({
+        nombre: 'configuracionPreset',
+        carpeta: document.getElementById('configuracionPreset'),
+    }),
+    categoriasHerramienta: new desplegable({
+        nombre: 'categoriasHerramienta',
+        carpeta: document.getElementById('categoriasHerramienta'),
+        accionEspecialPlegado: () => { document.getElementById('configuracionPreset').classList.remove('alejado') },
+        accionEspecialDeslegado: () => { document.getElementById('configuracionPreset').classList.add('alejado') },
+    }),
+    configuracionGeneral: new desplegable({
+        fugaz: true,
+        nombre: 'configuracionGeneral',
+        carpeta: document.getElementById('configuracionGeneral'),
+    }),
+    seleccionHerramientas: new desplegable({
+        nombre: 'seleccionHerramientas',
+        carpeta: document.getElementById('seleccionHerramientas'),
+    }),
+    colorPrincipal: new desplegable({
+        fugaz: true,
+        nombre: 'colorPrincipal',
+        carpeta: document.getElementById('colorPrincipal'),
+    }),
+    seleccionRapida: new desplegable({
+        nombre: 'seleccionRapida',
+        carpeta: document.getElementById('seleccionRapida'),
+    }),
+    grosorPrincipal: new desplegable({
+        fugaz: true,
+        nombre: 'grosorPrincipal',
+        carpeta: document.getElementById('grosorPrincipal'),
+        accionEspecialDeslegado: () => { desplegables.configuracionPreset.plegar() },
 
-function plegar(idDuenio) {
-    const carpeta = document.getElementById(idDuenio)
-    if (carpeta.classList.contains('desplegado')) {
-        carpeta.classList.remove('desplegado')
-        carpeta.classList.add('plegado')
-    }
+    }),
 }
 
 function acomodarProgresoRange(range) {
@@ -348,18 +424,18 @@ function agregarValorAccion(ubicacion, valor, antesDespues = 'afterbegin') {
 
 function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin') {
     ubicacion.insertAdjacentHTML(antesDespues, `
-    <div class="valorPreset ${valor.categoria} " id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}">
+        <div class="valorPreset ${valor.categoria} " id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}">
             <div class="configuracionValor">
                 <div class="texto"> 
                     <p class="nombreValor">${valor.nombre}</p>
                 </div>
-                <div class="desplegableValor desplegado" id="${valor.nombreCompleto}Desplegable">
+                <div class="desplegableValor plegado fugaz " id="${valor.nombreCompleto}Desplegable">
                     <div class=" contenido">
                         <div class="listaSeleccionables" onscroll=" listas.${valor.nombreCompleto}.onscroll()" data-idtrazo="${menu.idPresetActivo}">
                         </div>
                     </div>
                     <button class="boton" type="button" onclick="
-                    plegarDesplegar('${valor.nombreCompleto}Desplegable')
+                    desplegables.${valor.nombreCompleto + 'Desplegable'}.cambiarEstado()
                     listas.${valor.nombreCompleto}.onscroll(false)
                     ">
                         <p class="valorParametro">asd</p>
@@ -367,7 +443,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
                 </div>
             </div>
         </div>
-        `);
+    `);
     if (valor.preVisualizable) {
         document.getElementById(valor.nombreCompleto).insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
@@ -424,8 +500,13 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
             new listaSimple(parametrosLista)
     }
     listas[valor.nombreCompleto].onscroll(false)
-    plegarDesplegar(valor.nombreCompleto + 'Desplegable')
 
+    desplegables[valor.nombreCompleto + 'Desplegable'] =
+        new desplegable({
+            nombre: valor.nombreCompleto + 'Desplegable',
+            carpeta: carpetaActual.querySelector('.desplegableValor'),
+            fugaz: true
+        })
     carpetasValoresTrazo[valor.nombreCompleto] =
         new carpetaValorSeleccionable(
             valor,
@@ -567,6 +648,7 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
                             this.parentNode.parentNode.parentNode.querySelector('.valorParametro').innerHTML = this.value;
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarNumerosHtml(); 
                             renderizar(categoriaPresets.todos[Number(this.parentNode.parentNode.dataset.idtrazo)]) ;
+                            acomodarProgresoRange(this)
                             "
                             >
                         </div>
@@ -840,9 +922,7 @@ function mostrarValoresCorrectos() {
     listas.listaValores.onscroll()
 }
 
-
-
-function cambiarHerramientaActiva(categoriaHerramientaActiva) {
+function cambiarHerramientaActiva(categoriaHerramientaActiva, abrirPlegables = true) {
     //#region aomodar css
     const listaBotones = document.getElementById('seleccionHerramientas').querySelector('.contenido')
     const herramientaAnterior = listaBotones.querySelector('.categoriaSuperHerramienta.' + menu.categoriaHerramientaActiva)
@@ -855,26 +935,29 @@ function cambiarHerramientaActiva(categoriaHerramientaActiva) {
     if (!menu.tiposHerramientas.includes(categoriaHerramientaActiva)) return
 
     //#region acomodar html y gestionMenu
-    const desplegable = document.getElementById('categoriasHerramienta')
-    if (desplegable.classList.contains('plegado'))
-        desplegable.querySelector('button.boton').onclick()
+    if (abrirPlegables) {
+        const desplegable = document.getElementById('categoriasHerramienta')
+        if (desplegable.classList.contains('plegado'))
+            desplegable.querySelector('button.boton').onclick()
+    }
     document.querySelector('.categoriaPreset.' + menu.categoriaHerramientaActiva).style.display = "none"
     document.querySelector('.categoriaPreset.' + categoriaHerramientaActiva).style.display = "flex"
     document.querySelector('.categoriaPresetBotones.' + menu.categoriaHerramientaActiva).style.display = "none"
     document.querySelector('.categoriaPresetBotones.' + categoriaHerramientaActiva).style.display = "flex"
     document.getElementById('nombreCantidadCategoriaActual').innerHTML = categoriaHerramientaActiva.slice(0, 1).toUpperCase() + categoriaHerramientaActiva.slice(1) + ' (' + categoriaPresets[categoriaHerramientaActiva].todos.length + ')'
     menu.categoriaHerramientaActiva = categoriaHerramientaActiva
-    cambiarSubCategoriaHerramientaActiva('todos')
+    cambiarSubCategoriaHerramientaActiva('todos', abrirPlegables)
     mostrarValoresCorrectos();
     //#endregion
 }
 
-function cambiarSubCategoriaHerramientaActiva(subCategoria) {
-    desplegar('configuracionPreset');
+function cambiarSubCategoriaHerramientaActiva(subCategoria, abrirPlegables = true) {
+    if (abrirPlegables)
+        desplegables.configuracionPreset.desplegar()
     mostrarSubCategoriaPreset(subCategoria)
     menu.subCategoriaHerramientaActiva = subCategoria
     document.getElementById('nombreCantidadSubCategoriaActual').innerHTML = subCategoria.slice(0, 1).toUpperCase() + subCategoria.slice(1) + ' (' + categoriaPresets[menu.categoriaHerramientaActiva][subCategoria].length + ')'
-    cambiarPresetActivo(categoriaPresets[menu.categoriaHerramientaActiva][subCategoria][0].id)
+    cambiarPresetActivo(categoriaPresets[menu.categoriaHerramientaActiva][subCategoria][0].id, abrirPlegables)
     listas.listaPresets.onscroll()
     listas.listaSubCategPreset.onscroll()
 }
@@ -890,8 +973,9 @@ function acomodarAccesoRapidoGrosor() {
     acomodarProgresoRange(range)
 }
 
-function cambiarPresetActivo(id) {
-    desplegar('configuracionPreset');
+function cambiarPresetActivo(id, abrirPlegables = true) {
+    if (abrirPlegables)
+        desplegables.configuracionPreset.desplegar()
     menu.cambiarPresetActivo(id);
     actualizarValoresHtml()
     acomodarAccesoRapidoGrosor()

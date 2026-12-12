@@ -83,6 +83,9 @@ const menu = {
     idPresetActivo: 0,
     categoriaValorSeleccionada: 'basico',
 
+    nombreColorSeleccionado: 'colorPrimarioSeleccionado',
+    indiceColorSeleccionado: 0,
+
     clickeando: false,
     nombreElementoClickeado: undefined,
     tipoElementoClickeado: undefined,
@@ -131,12 +134,18 @@ const menu = {
 menu.categoriaHerramientaActiva = menu.tiposHerramientas[0]
 menu.trazoActivo = categoriaPresets.todos[menu.idPresetActivo].trazo
 
+function accionSiempreActivaOnclick(e) {
+    desplegable.plegarFugazes(e)
+}
 
 const body = document.querySelector('body')
 
+
 body.addEventListener('pointerdown', (e) => {
-    if (menu.funcionPointerdown)
+    if (menu.funcionPointerdown) {
         menu.funcionPointerdown(e)
+    } 
+    accionSiempreActivaOnclick(e)
 })
 
 

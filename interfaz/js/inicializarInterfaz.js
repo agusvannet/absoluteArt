@@ -4,18 +4,12 @@ renderizar(categoriaPresets.todos[menu.idPresetActivo])
 acomodarNombrePreset()
 acomodarDisplaysNone()
 
-cambiarHerramientaActiva('pinceles')
+cambiarHerramientaActiva('pinceles' , false)
 const ultimaFigura = pintor.obtenerCategoria('figurasSello').herramientas
 
-//cambiarSubCategoriaHerramientaActiva(ultimaFigura[ultimaFigura.length - 1].nombre)
-cambiarSubCategoriaHerramientaActiva('todos')
 mostrarCategoriaValorCorrecta(menu.categoriaValorSeleccionada)
 listas.listaCategoriasValores.onscroll()
 
-document.getElementById('categoriasHerramienta').querySelector('.boton').click()
-plegar('configuracionGeneral');
-plegar('seleccionHerramientas');
-plegar('configuracionPreset');
 
 /*
 carpetasValoresTrazo['grosor'].range.value = this.value;

@@ -19,8 +19,10 @@
 
 <body>
 
-    <div class="desplegable plegado" id="configuracionGeneral">
-        <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('configuracionGeneral')">
+    <div class="desplegable fugaz plegado" id="configuracionGeneral">
+        <button class="boton sombreadoGeneral" type="button" onclick="
+                desplegables.configuracionGeneral.cambiarEstado()
+        ">
             <img src="/interfaz/imagenes/boton3Rayitas.svg" alt="">
         </button>
 
@@ -32,15 +34,9 @@
         </div>
     </div>
 
-    <div class="desplegable desplegado" id="categoriasHerramienta">
+    <div class="desplegable plegado" id="categoriasHerramienta">
         <button class="boton sombreadoGeneral" type="button" onclick="
-            const confPreset = document.getElementById('configuracionPreset')
-            if(plegarDesplegar('categoriasHerramienta')){
-                confPreset.classList.add('alejado')
-                
-            }else{
-                confPreset.classList.remove('alejado')
-            }
+                desplegables.categoriasHerramienta.cambiarEstado()
             ">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
         </button>
@@ -83,7 +79,7 @@
         </div>
     </div>
 
-    <div class="desplegable desplegado desplegableDeslizable" id="seleccionHerramientas">
+    <div class="desplegable plegado desplegableDeslizable" id="seleccionHerramientas">
         <div class=" contenido sombreadoGeneral">
             <button type="button" class="herramienta categoriaSuperHerramienta cursor"
                 onclick="cambiarHerramientaActiva('cursor')">cursor</button>
@@ -102,20 +98,20 @@
             <button type="button" class="herramienta categoriaSuperHerramienta difuminar"
                 onclick="cambiarHerramientaActiva('difuminar')"> difuminar </button>
         </div>
-        <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('seleccionHerramientas')">
+        <button class="boton sombreadoGeneral" type="button"
+            onclick="  desplegables.seleccionHerramientas.cambiarEstado()">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
         </button>
     </div>
 
-    <div class="desplegable desplegado desplegableDeslizable" id="seleccionRapida">
-        <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('seleccionRapida')">
+    <div class="desplegable plegado desplegableDeslizable" id="seleccionRapida">
+        <button class="boton sombreadoGeneral" type="button" onclick="desplegables.seleccionRapida.cambiarEstado()">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
         </button>
         <div class=" contenido sombreadoGeneral">
             <div class="desplegable plegado" id="grosorPrincipal">
                 <button class="boton sombreadoGeneral herramienta" type="button" onclick="
-                    plegarDesplegar('grosorPrincipal')
-                    plegar('configuracionPreset')
+                        desplegables.grosorPrincipal.cambiarEstado()
                     ">
                     <img src="/interfaz/imagenes/" alt="">
                     <p>Grosor</p>
@@ -167,11 +163,13 @@
                 </div>
             </div>
 
-            <div class="desplegable desplegado" id="colorPrincipal">
+            <div class="desplegable plegado" id="colorPrincipal">
                 <div class=" contenido sombreadoGeneral">
                     <div class="tituloBoton">
                         <p>Color Principal</p>
-                        <button type="button" onclick="plegarDesplegar('colorPrincipal')">
+                        <button type="button" onclick="
+                            desplegables.colorPrincipal.cambiarEstado()
+                        ">
                             <img src="interfaz/imagenes/flechita.svg" alt="">
                         </button>
                     </div>
@@ -179,35 +177,50 @@
                         <div class="paleta">
                             <div class="accesoColores">
                                 <div class="acciones">
-                                    <p>Paletas</p>
+                                    <p>Paleta</p>
                                     <div class="botones">
                                         <div class="coloresSeleccionados">
-
-                                            <div id="colorPrimarioSeleccionado" class="colorSeleccionado">
+                                            <button type="button" onclick="
+                                            if(menu.indiceColorSeleccionado  === 0) return
+                                                menu.nombreColorSeleccionado = this.id;
+                                                menu.indiceColorSeleccionado = 0;
+                                                document.getElementById('colorPrincipal').querySelector('.listaColores').querySelector('.activo')?.classList.remove('activo');
+                                                selectoresColor.colorPrincipal.setearColores(valoresTrazoActual.rgba[0])
+                                                " id="colorPrimarioSeleccionado" class="colorSeleccionado">
                                                 <div class="color"></div>
-                                            </div>
-                                            <div id="colorSecundarioSeleccionado" class="colorSeleccionado">
+                                            </button>
+                                            <button type="button" onclick="
+                                            if(menu.indiceColorSeleccionado  === 1) return
+                                                menu.nombreColorSeleccionado = this.id;
+                                                menu.indiceColorSeleccionado = 1;
+                                                document.getElementById('colorPrincipal').querySelector('.listaColores').querySelector('.activo')?.classList.remove('activo');
+                                                selectoresColor.colorPrincipal.setearColores(valoresTrazoActual.rgba[1])
+                                            " id="colorSecundarioSeleccionado" class="colorSeleccionado">
                                                 <div class="color"></div>
-                                            </div>
+                                            </button>
                                         </div>
 
-                                        <button type="button" class="accionPaletas">
-
+                                        <button type="button" class="accionPaletas" onclick="agregarPaletaColor(
+                                            selectoresColor.colorPrincipal.canales.rgb.r,
+                                            selectoresColor.colorPrincipal.canales.rgb.g,
+                                            selectoresColor.colorPrincipal.canales.rgb.b,
+                                            selectoresColor.colorPrincipal.canales.alpha)">
+                                            <p>+</p>
                                         </button>
-                                        <button type="button" class="accionPaletas">
-
-                                        </button>
-                                        <button type="button" class="accionPaletas">
-
+                                        <button type="button" class="accionPaletas" onclick="
+                                            document.getElementById('colorPrincipal').querySelector('.listaColores').querySelector('.activo')?.remove();
+                                        ">
+                                            <p>-</p>
                                         </button>
                                     </div>
 
                                 </div>
                                 <div class="listaColores">
 
+
                                 </div>
                             </div>
-                            <div class="selectorRapido">
+                            <div class=" selectorRapido">
 
                             </div>
                         </div>
@@ -218,8 +231,8 @@
             </div>
 
             <button type="button" class="herramienta" id="colorPrincipalBoton" onclick="
-                plegarDesplegar('colorPrincipal')
-                plegar('configuracionPreset')
+                desplegables.colorPrincipal.cambiarEstado()
+                desplegables.configuracionPreset.plegar()
             ">
                 <div class="resentacionColor">
                     <div class="color"></div>
@@ -250,7 +263,7 @@
 
     </div>
 
-    <div class="desplegable desplegado alejado" id="configuracionPreset">
+    <div class="desplegable plegado" id="configuracionPreset">
         <div class=" contenido sombreadoGeneral">
             <div class="preVisualizacionPreset">
 
@@ -310,7 +323,7 @@
                 </div>
             </div>
         </div>
-        <button class="boton sombreadoGeneral" type="button" onclick="plegarDesplegar('configuracionPreset')">
+        <button class="boton sombreadoGeneral" type="button" onclick="desplegables.configuracionPreset.cambiarEstado()">
             <img src="/interfaz/imagenes/flechita.svg" alt="">
         </button>
     </div>
@@ -322,6 +335,7 @@
     <script src="/js/presets.js"></script>
 
     <script src="/interfaz/js/gestionMenu.js"></script>
+    <script src="/interfaz/js/gestionTrazoActual.js"></script>
     <script src="/interfaz/js/valoresTrazo.js"></script>
     <script src="/interfaz/js/interfaz.js"></script>
     <script src="/interfaz/js/listas.js"></script>

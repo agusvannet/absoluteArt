@@ -49,7 +49,7 @@ class selectorColor {
                 s: 0,
                 v: 0,
             },
-            alpha: 0
+            alpha: 0,
         }
         this.canales = {
             rgb: {
@@ -65,6 +65,7 @@ class selectorColor {
             alpha: 1
         }
         this.agregarSelector()
+        this.inputHexa = document.querySelector('.selectorHexa').querySelector('input')
         this.setearColores(rgbaOriginal)
     }
     static colorHexaRgba(hex) {
@@ -77,17 +78,16 @@ class selectorColor {
         const rgba = (a !== undefined && !Number.isNaN(a)) ? { r, g, b, a } : { r, g, b }
         return rgba
     }
-    static colorRgbaHexa({ r, g, b, a }) {
+    static colorRgbHexa({ r, g, b }) {
         // Asegura que los valores estén en el rango 0-255 y sean enteros
         const toHex = (n) => {
             const clamped = Math.max(0, Math.min(255, Math.round(n)));
             return clamped.toString(16).padStart(2, '0');
         };
-        let hex = (a !== undefined) ? `${toHex(r)}${toHex(g)}${toHex(b)}${toHex(a)}` : `${toHex(r)}${toHex(g)}${toHex(b)}`
 
-        return hex;
+        return `${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
     }
-    static colorRgbHvs({ r, g, b, }) {
+    static colorRgbHvs({ r, g, b }) {
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
         const v = max / 255;
@@ -336,6 +336,28 @@ class selectorColor {
                 cuadradoSV.insertAdjacentElement('beforeend', bolitaSelector)
                 bolitaSelector.classList.add('bolitaSelector')
             }
+
+            if (this.hexaDecimal) {
+                contenedorRueda.insertAdjacentHTML('beforeend', `
+                <div type="button" class="selectorHexa" >
+                    <p>#</p>
+                    <input type="text" value="FFFFFF" placeholder ="FFFFFF" maxlength="6" oninput="
+                    
+                    this.value = this.value.replace(/[^0-9a-f]/gi, '').toUpperCase();
+                    if(this.value.length === 6)
+                        this.onchange()
+                    
+                    "onchange="
+                        if(this.value.length !== 6){
+                            this.value = this.placeholder
+                            this.oninput()
+                        }else{
+                            selectoresColor.${this.nombre}.setearColores(selectorColor.colorHexaRgba(this.value))
+                        }
+                    ">
+                </div>
+                `);
+            }
         }
         const contenedorCanales = document.createElement('div')
         if (this.rgb || this.hsv || this.alpha) {
@@ -412,6 +434,7 @@ class selectorColor {
                 this.carpetas.rgb.b.actualizarEstado(this.canales.rgb.b)
             }
         }
+
         this.actualizarColoresCss()
         this.accionCambio(
             this.canales.rgb.r,
@@ -419,6 +442,13 @@ class selectorColor {
             this.canales.rgb.b,
             this.canales.alpha
         )
+        this.actualizarHexa()
+    }
+
+    actualizarHexa() {
+        const hexa = selectorColor.colorRgbHexa(this.canales.rgb)
+        this.inputHexa.placeholder = hexa
+        this.inputHexa.value = hexa
     }
     actualizarColoresCss() {
         this.carpetas.hsv.h.input.style.setProperty('--colorBolitaRange', `hsl(${this.canales.hsv.h}, 100%, 50%)`);
@@ -467,14 +497,12 @@ class selectorColor {
         this.actualizarValores('hsv', 's', s)
         this.actualizarValores('hsv', 'v', v)
     }
-    setearColores({ r, g, b, a }) {
-
-        this.carpetas.alpha.actualizarEstado(a)
-        this.canales.alpha = a
-
+    setearColores({ r, g, b, a = 1 }) {
         this.canales.rgb.r = r
         this.canales.rgb.g = g
         this.canales.rgb.b = b
+        this.canales.alpha = a
+        this.carpetas.alpha.actualizarEstado(a)
         this.carpetas.rgb.r.actualizarEstado(r)
         this.carpetas.rgb.g.actualizarEstado(g)
         this.carpetas.rgb.b.actualizarEstado(b)
@@ -489,6 +517,7 @@ class selectorColor {
 
         this.actualizarColoresCss()
         this.accionCambio(r, g, b, a)
+        this.actualizarHexa()
     }
 }
 
@@ -499,7 +528,55 @@ const selectoresColor = {
         rgbaOriginal: { r: 255, g: 162, b: 0, a: 1 },
         accionCambio: (r, g, b, a) => {
             document.getElementById('colorPrincipalBoton').querySelector('.color').style.backgroundColor = "rgba(" + r + "," + g + ", " + b + ", " + a + ")"
-            document.getElementById('colorPrimarioSeleccionado').querySelector('.color').style.backgroundColor = "rgba(" + r + "," + g + ", " + b + ", " + a + ")"
+            document.getElementById(menu.nombreColorSeleccionado).querySelector('.color').style.backgroundColor = "rgba(" + r + "," + g + ", " + b + ", " + a + ")"
+            valoresTrazoActual.rgba[menu.indiceColorSeleccionado].r = r
+            valoresTrazoActual.rgba[menu.indiceColorSeleccionado].g = g
+            valoresTrazoActual.rgba[menu.indiceColorSeleccionado].b = b
+            valoresTrazoActual.rgba[menu.indiceColorSeleccionado].a = a
         }
     })
+}
+
+const paletasColorPrincipales = [
+    [0, 0, 0, 1], [255, 255, 255, 0.5],
+    [26, 26, 26, 1], [51, 51, 51, 1],
+    [89, 89, 89, 1], [128, 128, 128, 1],
+    [166, 166, 166, 1], [204, 204, 204, 1],
+    [235, 235, 235, 1], [255, 255, 255, 1],
+    [255, 0, 0, 1], [0, 255, 0, 1], [0, 0, 255, 1],
+    [255, 255, 0, 1], [0, 255, 255, 1],
+    [255, 0, 255, 1], [220, 20, 60, 1],
+    [178, 34, 34, 1], [255, 69, 0, 1],
+    [255, 99, 71, 1], [255, 127, 80, 1],
+    [255, 140, 0, 1], [255, 162, 0, 1],
+    [255, 191, 0, 1], [255, 215, 0, 1],
+    [0, 100, 0, 1], [34, 139, 34, 1],
+    [46, 204, 113, 1], [50, 205, 50, 1],
+    [127, 255, 0, 1], [173, 255, 47, 1],
+    [64, 224, 208, 1],
+];
+
+
+function agregarPaletaColor(r, g, b, a) {
+    document.getElementById('colorPrincipal').querySelector('.listaColores').querySelector('.activo')?.classList.remove('activo');
+    const lista = document.getElementById('colorPrincipal').querySelector('.listaColores')
+    lista.insertAdjacentHTML('beforeend', `
+        <button type="button" class="colorGuardado activo"  style="--color: rgba(${r}, ${g}, ${b}, ${a});"
+            onclick="
+            this.parentNode.querySelector('.activo')?.classList.remove('activo');
+            this.classList.add('activo') 
+            selectoresColor.colorPrincipal.setearColores({r: Number(${r}),g:Number(${g}),b:Number(${b}),a:Number(${a})})
+        ">
+        </button> 
+       `
+    );
+}
+
+for (const color of paletasColorPrincipales) {
+    agregarPaletaColor(
+        color[0],
+        color[1],
+        color[2],
+        color[3],
+    )
 }
