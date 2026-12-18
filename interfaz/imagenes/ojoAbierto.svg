@@ -1,0 +1,21 @@
+<svg width="91" height="79" viewBox="0 0 91 79" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_710_2259)">
+<path d="M10 22L3 14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M29 14L24 6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M45 12V3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M62 14L67 6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M81 22L88 14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M5 41C20 13 70 13 85 41C70 65 20 65 5 41Z" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<path d="M62.5 41C62.5 50.665 54.665 58.5 45 58.5C35.335 58.5 27.5 50.665 27.5 41C27.5 31.335 35.335 23.5 45 23.5C54.665 23.5 62.5 31.335 62.5 41Z" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFA200"/>
+<mask id="stroke0_710_2259" fill="white">
+<path d="M45 48.5C49.1421 48.5 52.5 45.1421 52.5 41C52.5 36.8579 49.1421 33.5 45 33.5C40.8579 33.5 37.5 36.8579 37.5 41C37.5 45.1421 40.8579 48.5 45 48.5Z"/>
+</mask>
+<path d="M52.5 41C52.5 45.1421 49.1421 48.5 45 48.5C40.8579 48.5 37.5 45.1421 37.5 41C37.5 36.8579 40.8579 33.5 45 33.5C49.1421 33.5 52.5 36.8579 52.5 41Z" stroke-width="10" stroke="#FFA200" mask="url(#stroke0_710_2259)"/>
+<line x1="42" y1="78.5" x2="46" y2="78.5" stroke="white" stroke-opacity="0.01"/>
+</g>
+<defs>
+<clipPath id="clip0_710_2259">
+<rect width="91" height="79" fill="white"/>
+</clipPath>
+</defs>
+</svg>

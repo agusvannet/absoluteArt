@@ -52,10 +52,9 @@ input[type="range"] {
         linear-gradient(0deg, color-mix(in srgb, var(--colorInputRange) 90%, var(--colorFuenteOpuesta)) calc(var(--progreso) + 0.5%), var(--fondoInputRange) var(--progreso));
 }
 
-::-webkit-slider-thumb:active,
-::-webkit-slider-thumb:focus,
+::-webkit-slider-thumb:active:focus,
 ::-webkit-slider-runnable-track:active {
-    cursor: grabbing !important;
+    cursor: grabbing ;
 }
 
 

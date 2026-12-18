@@ -37,7 +37,6 @@ function agregarValoresTrazo() {
         )
     }
     const tiposSuavizado = Object.keys(menu.categorizacionValores)
-
     for (const actual of tiposSuavizado) {
         menu.valoresTrazo.unshift(
             new valorTrazoConjunto({

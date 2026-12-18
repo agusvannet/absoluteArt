@@ -4,3 +4,5 @@ El proyecto lo daré como finalizado cuando tenga todo lo del Paint de W11, los 
 Además, el proyecto fue para aprender. Antes de empezar apenas sabía manipular el DOM, por eso quise hacerlo 100% Vanilla en todos los sentidos, sin depender de ninguna librería ni framework.
 
 https://absoluteart.vercel.app/
+
+

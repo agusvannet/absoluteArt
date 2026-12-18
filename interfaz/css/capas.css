@@ -1,0 +1,295 @@
+#gestionCapas {
+    right: calc(var(--px) * var(--padingGeneral));
+}
+
+#gestionCapas .contenido {
+    --altoAccesosRapidos: calc(var(--px) * 100);
+    --largo: calc(var(--px) * 520);
+    --alto: calc(var(--px) * 748);
+    pointer-events: none;
+    width: var(--largo);
+    height: var(--alto);
+    transform: translateY(-50%) translateX(calc(var(--px) * 64 - var(--largo))) scale(1);
+    padding: calc(var(--px) * 8);
+    gap: calc(var(--px) * 8);
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: start;
+}
+
+#gestionCapas.plegado .contenido {
+    transform-origin: 0 50%;
+    transform: translateY(-50%) translateX(calc(var(--px) * 62)) scale(0);
+    opacity: 0;
+    transition: transform var(--tiempoAnimacion) ease, opacity var(--tiempoAnimacion) ease;
+}
+
+
+#gestionCapas.desplegado>.boton {
+    transform:
+        scale(0.84) translateY(calc(var(--px) * (-412.85 + var(--padingGeneral) / 2))) translateX(calc(var(--px) * var(--padingGeneral) / -8)) rotate(90deg);
+}
+
+#gestionCapas .accesorRapidos {
+    width: 100%;
+    height: var(--altoAccesosRapidos);
+    background-color: var(--colorSecundarioPanel);
+    border-radius: calc(var(--px) * 5);
+    box-sizing: border-box;
+}
+
+#gestionCapas .listaCapas {
+    width: 100%;
+    height: calc(100% - var(--altoAccesosRapidos));
+    display: flex;
+    align-items: end;
+    gap: calc(var(--px) * 8);
+    box-sizing: border-box;
+}
+
+#gestionCapas .listaCapas .lista {
+    width: 100%;
+    height: 100%;
+    background-color: var(--colorSecundarioPanel);
+    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    border-radius: calc(var(--px) * 5);
+}
+
+#gestionCapas .listaCapas .lista .capa {
+    width: 100%;
+    height: calc(var(--px) * 70);
+    background-color: var(--colorTercearioPanel);
+    border-bottom: calc(var(--px) * 2) solid var(--colorBordeadoMasSuave);
+    gap: calc(var(--px) * 6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    padding: calc(var(--px) * 6);
+}
+
+#gestionCapas .listaCapas .lista .capa .lineasProfundiadCapa {
+    height: calc(100% + var(--px) * 12);
+    width: fit-content;
+    display: flex;
+}
+
+#gestionCapas .listaCapas .lista .capa .lineasProfundiadCapa .guiaLinea {
+    height: 100%;
+    width: calc(var(--px) * 26);
+    display: flex;
+    justify-content: end;
+}
+
+#gestionCapas .listaCapas .lista .capa .lineasProfundiadCapa .guiaLinea:first-child {
+    width: calc(var(--px) * 20);
+}
+
+#gestionCapas .listaCapas .lista .capa .lineasProfundiadCapa .guiaLinea .linea {
+    height: 100%;
+    width: calc(var(--px) * 3);
+    background-color: var(--colorCaracteristico);
+}
+
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa {
+    height: 100%;
+    display: flex;
+    width: fit-content;
+    box-sizing: border-box;
+    gap: calc(var(--px) * 6);
+    align-items: center;
+    padding: calc(var(--px) * 3);
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa {
+    height: 100%;
+    aspect-ratio: 1.15;
+    border-radius: calc(var(--px) * 5);
+    border: calc(var(--px) * 2) solid var(--colorBordeadoMasSuave);
+    position: relative;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa .iconoCapa {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    height: 50%;
+    background-color: red;
+    border-radius: 0 calc(var(--px) * 5)0 0;
+    background-color: color-mix(in srgb, var(--colorSeptimoPanel) 45%, transparent);
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa .iconoCapa:hover {
+    background-color: color-mix(in srgb, var(--colorSeptimoPanel) 55%, transparent);
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa .iconoCapa:active {
+    background-color: color-mix(in srgb, var(--colorSeptimoPanel) 70%, transparent);
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa .lineaGuiaAbierta {
+    position: absolute;
+    top: 100%;
+    width: 50%;
+    height: calc(var(--px) * 10);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .imagenCapa .lineaGuiaAbierta .linea {
+    width: calc(var(--px) * 3);
+    height: 100%;
+    background-color: var(--colorCaracteristico);
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa canvas {
+    border-radius: calc(var(--px) * 5);
+    background: var(--fondoPng);
+    height: 100%;
+    width: 100%;
+}
+
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .visibilidadCapa {
+    height: 50%;
+    aspect-ratio: 1;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .visibilidadCapa:hover {
+    cursor: pointer;
+}
+
+.checkboxVisibilidadCapa {
+    display: none;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .visibilidadCapa img {
+    display: none;
+    height: 100%;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .visibilidadCapa input[type="checkbox"]:checked~img.ojoAbierto {
+    display: flex;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .visibilidadCapa input[type="checkbox"]:not(:checked)~img.ojoCerrado {
+    display: flex;
+}
+
+#gestionCapas .listaCapas .lista .capa .preVisualizacionCapa .indiceCapa {
+    height: 100%;
+    width: fit-content;
+    font-size: calc(var(--px) * 13);
+    font-weight: bolder;
+}
+
+#gestionCapas .listaCapas .lista .capa .informacionCapa {
+    box-sizing: border-box;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#gestionCapas .listaCapas .lista .capa .informacionCapa p {
+    box-sizing: border-box;
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--px) * 13);
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+#gestionCapas .listaCapas .lista .capa .agarreElemento {
+    padding: calc(var(--px) * 10);
+    height: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+#gestionCapas .listaCapas .lista .capa .agarreElemento:hover {
+    background-color: unset;
+    cursor: grab;
+}
+
+#gestionCapas .listaCapas .lista .capa .agarreElemento:active:hover {
+    cursor: grabbing;
+}
+
+#gestionCapas .listaCapas .lista .capa .agarreElemento img {
+    height: 100%;
+    aspect-ratio: 1;
+}
+
+
+#gestionCapas .listaCapas .lista .capa:hover:not(:has(button:hover), :has(label:hover)) {
+    background-color: color-mix(in srgb, var(--colorCaracteristico) 30%, var(--colorCuartarioPanel));
+    cursor: pointer;
+}
+
+#gestionCapas .listaCapas .lista .capa:hover:active:not(:has(button:hover), :has(label:hover)),
+#gestionCapas .listaCapas .lista .capa.activa:not(:has(button:hover), :has(label:hover)) {
+    background-color: color-mix(in srgb, var(--colorCaracteristico) 50%, var(--colorCuatroYMedioanel));
+
+}
+
+#gestionCapas .listaCapas .accionesCapas {
+    width: calc(var(--px) * 60);
+    height: 90.7%;
+    background-color: var(--colorSecundarioPanel);
+    border-radius: calc(var(--px) * 5);
+    padding: calc(var(--px) * 4);
+    gap: calc(var(--px) * 8);
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    box-sizing: border-box;
+}
+
+#gestionCapas .listaCapas .accionesCapas>button {
+    width: 100%;
+    aspect-ratio: 1/1;
+    border-radius: calc(var(--px) * 5);
+    padding: calc(var(--px) * 6);
+    background-color: var(--colorTercearioYMedioPanel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+#gestionCapas .listaCapas .accionesCapas>button img {
+    box-sizing: border-box;
+    height: 100%;
+}
+
+
+#gestionCapas .listaCapas .accionesCapas>button:hover {
+    background-color: var(--colorCuartarioPanel);
+}
+
+#gestionCapas .listaCapas .accionesCapas>button:hover:active {
+    background-color: var(--colorCuatroYMedioanel);
+}
+
+#gestionCapas .accesorRapidos .estadosCapa {
+    width: 100%;
+    height: 55%;
+    background-color: var(--colorCuartarioPanel);
+    border-radius: calc(var(--px) * 5) calc(var(--px) * 5) 0 0;
+}

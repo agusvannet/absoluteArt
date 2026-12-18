@@ -10,8 +10,4 @@ const ultimaFigura = pintor.obtenerCategoria('figurasSello').herramientas
 mostrarCategoriaValorCorrecta(menu.categoriaValorSeleccionada)
 listas.listaCategoriasValores.onscroll()
 
-
-/*
-carpetasValoresTrazo['grosor'].range.value = this.value;
-carpetasValoresTrazo['grosor'].valorActual.innerHTML = this.value;
-*/
+desplegables.gestionCapas.cambiarEstado()

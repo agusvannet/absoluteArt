@@ -142,6 +142,7 @@ const body = document.querySelector('body')
 
 
 body.addEventListener('pointerdown', (e) => {
+    menu.clickeando = true;
     if (menu.funcionPointerdown) {
         menu.funcionPointerdown(e)
     } 

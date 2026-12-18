@@ -324,7 +324,6 @@ class selectorColor {
                         funcionSeleccion(cords)
                         menu.nombreElementoClickeado = '${this.nombre}'
                         menu.tipoElementoClickeado = 'selectoresColor'
-                        menu.clickeando = true
                     "
                 </button>
                 `);

@@ -11,6 +11,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="/interfaz/css/variables.css">
     <link rel="stylesheet" href="/interfaz/css/styles.css">
+    <link rel="stylesheet" href="/interfaz/css/capas.css">
+    <link rel="stylesheet" href="/interfaz/css/controlesRedimensionables.css">
     <link rel="stylesheet" href="/interfaz/css/botonesLista.css">
     <link rel="stylesheet" href="/interfaz/css/selectorsColor.css">
     <link rel="stylesheet" href="/interfaz/css/inputsRange.css">
@@ -255,7 +257,7 @@
                 <img src="/interfaz/imagenes/undoRedoHorario.svg" alt="">
                 <p>undo</p>
             </button>
-            <button type="button" class="herramienta" onclick="cambiarTipoHerramienta('difuminar')">
+            <button type="button" class="herramienta" onclick="desplegables.gestionCapas.cambiarEstado()">
                 <img src="/interfaz/imagenes/" alt="">
                 <p>capas</p>
             </button>
@@ -281,9 +283,8 @@
                     <div class="lista" onscroll="listas.listaCategoriasValores.onscroll()">
                         <button button type="button" class="categoriaValor config" data-identificador="config"
                             onclick="mostrarCategoriaValorCorrecta('config')">
-                            <div class="contenedorCanvas"></div>
+                            <div class="contenedorImagen"></div>
                             <p>config</p>
-
                         </button>
                     </div>
                 </div>
@@ -328,6 +329,126 @@
         </button>
     </div>
 
+    <div class="desplegable plegado" id="gestionCapas">
+        <button class="boton sombreadoGeneral" type="button" onclick="
+                desplegables.gestionCapas.cambiarEstado()
+            ">
+            <img src="/interfaz/imagenes/flechita.svg" alt="">
+        </button>
+
+        <div class=" contenido sombreadoGeneral">
+
+            <div class="listaCapas">
+                <div class="lista">
+                    <div type="button" class="capa carpetaCarpetas" id="carpetaRaiz">
+                        <div class="preVisualizacionCapa">
+                            <div class="imagenCapa">
+                                <canvas></canvas>
+                                <button class="iconoCapa">
+
+                                </button>
+                                <div class="lineaGuiaAbierta">
+                                    <div class="linea"></div>
+                                </div>
+                            </div>
+                            <label class="visibilidadCapa" for="inputVisibilidadCapa">
+                                <input type="checkbox" name="" class="checkboxVisibilidadCapa"
+                                    id="inputVisibilidadCapa">
+                                <img src="/interfaz/imagenes/ojoAbierto.svg" alt="" class="ojoAbierto">
+                                <img src="/interfaz/imagenes/ojoCerrado.svg" alt="" class="ojoCerrado">
+                            </label>
+                            <p class="indiceCapa">232</p>
+                        </div>
+                        <div class="informacionCapa">
+                            <p class="nombre">Capa numero algo</p>
+                            <p class="opacidad">100%</p>
+                            <p class="modoPegado">Muy Normal</p>
+                        </div>
+                        <button class="agarreElemento">
+                            <img src="/interfaz/imagenes/tripleRayitaGris.png" alt="">
+                        </button>
+                    </div>
+
+                    <div type="button" class="capa carpetaCarpetas" id="carpetaRaiz">
+                        <div class="lineasProfundiadCapa">
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+                            <div class="guiaLinea">
+                                <div class="linea"></div>
+                            </div>
+
+                        </div>
+                        <div class="preVisualizacionCapa">
+                            <div class="imagenCapa">
+                                <canvas></canvas>
+                                <button class="iconoCapa">
+
+                                </button>
+                                <div class="lineaGuiaAbierta">
+                                    <div class="linea"></div>
+                                </div>
+                            </div>
+                            <label class="visibilidadCapa" for="inputVisibilidadCapa">
+                                <input type="checkbox" name="" class="checkboxVisibilidadCapa"
+                                    id="inputVisibilidadCapa">
+                                <img src="/interfaz/imagenes/ojoAbierto.svg" alt="" class="ojoAbierto">
+                                <img src="/interfaz/imagenes/ojoCerrado.svg" alt="" class="ojoCerrado">
+                            </label>
+                            <p class="indiceCapa">232</p>
+                        </div>
+                        <div class="informacionCapa">
+                            <p class="nombre">Capa numero algo</p>
+                            <p class="opacidad">100%</p>
+                            <p class="modoPegado">Muy Normal</p>
+                        </div>
+                        <button class="agarreElemento">
+                            <img src="/interfaz/imagenes/tripleRayitaGris.png" alt="">
+                        </button>
+                    </div>
+                </div>
+                <div class="accionesCapas">
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button"></button>
+                    <button class="boton" type="button">
+                        <img src="/interfaz/imagenes/basura.svg" alt="">
+                    </button>
+                    <button class="boton" type="button">
+                        <img src="/interfaz/imagenes/3puntitos.svg" alt="">
+                    </button>
+                </div>
+            </div>
+            <div class="accesorRapidos">
+                <div class="estadosCapa">
+
+                </div>
+                <div class="rangeOpacidad">
+
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="/js/lienzos.js"></script>
     <script src="/js/piscinaCords.js"></script>
     <script src="/js/absoluteArt.js"></script>
@@ -335,10 +456,12 @@
     <script src="/js/presets.js"></script>
 
     <script src="/interfaz/js/gestionMenu.js"></script>
-    <script src="/interfaz/js/gestionTrazoActual.js"></script>
+    <script src="/manipulacionMotor/gestionTrazoActual.js"></script>
     <script src="/interfaz/js/valoresTrazo.js"></script>
     <script src="/interfaz/js/interfaz.js"></script>
     <script src="/interfaz/js/listas.js"></script>
+    <script src="/interfaz/js/desplegables.js"></script>
+    <script src="/interfaz/js/redimensionables.js"></script>
     <script src="/interfaz/js/selectoresColores.js"></script>
     <script src="/interfaz/js/inicializarInterfaz.js"></script>
 </body>

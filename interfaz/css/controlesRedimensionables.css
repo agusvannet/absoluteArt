@@ -1,0 +1,167 @@
+.agarreRedimencion,
+.contenedorRedimencion {
+    --tamanioAgarre: calc(var(--px) * 10);
+    --multiplicadorHorizontal: 0.6;
+    --multiplicadorVertical: 0.6;
+    --multiplicadorDiagonalHorizontal: 0.05;
+    --multiplicadorDiagonalVertical: 0.05;
+    --anchoBarritaRedimensionable: calc(var(--px) * 5);
+    --colorAgarre: var(--colorCaracteristico);
+    position: absolute;
+    z-index: 1000;
+    display: flex;
+
+
+    user-select: none;
+    -webkit-user-select: none;
+
+}
+
+.agarreRedimencion .barrita {
+    background-color: var(--colorAgarre);
+    border-radius: calc(var(--px) * 215);
+}
+
+/*#region agarres horizontal*/
+.agarreRedimencion.horizontal {
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--tamanioAgarre);
+    height: calc(100% * var(--multiplicadorHorizontal));
+}
+
+.agarreRedimencion.horizontal:hover {
+    cursor: ew-resize;
+}
+
+.agarreRedimencion.horizontal.l {
+    justify-content: start;
+    left: 0;
+}
+
+.agarreRedimencion.horizontal.r {
+    justify-content: end;
+    right: 0;
+}
+
+/*#endregion*/
+
+/*#region agarres vertical*/
+.agarreRedimencion.vertical {
+    left: 50%;
+    transform: translateX(-50%);
+    height: var(--tamanioAgarre);
+    width: calc(100% * var(--multiplicadorVertical));
+    flex-direction: column;
+}
+
+.agarreRedimencion.vertical:hover {
+    cursor: ns-resize;
+}
+
+.agarreRedimencion.vertical.u {
+    justify-content: start;
+    top: 0;
+}
+
+.agarreRedimencion.vertical.d {
+    justify-content: end;
+    bottom: 0;
+}
+
+
+
+/*#endregion*/
+
+/*#region agarres diagonal*/
+.contenedorRedimencion.diagonal {
+    width: calc(100% * var(--multiplicadorDiagonalHorizontal));
+    height: calc(100% * var(--multiplicadorDiagonalVertical));
+}
+
+.contenedorRedimencion.simetrico.diagonal {
+    width: calc(100% * max(var(--multiplicadorDiagonalHorizontal), var(--multiplicadorDiagonalVertical)));
+    height: unset;
+    aspect-ratio: 1;
+}
+
+.contenedorRedimencion.diagonal.u.l {
+    left: 0;
+    top: 0;
+}
+
+.contenedorRedimencion.diagonal.u.r {
+    right: 0;
+    top: 0;
+}
+
+.contenedorRedimencion.diagonal.d.r {
+    right: 0;
+    bottom: 0;
+}
+
+.contenedorRedimencion.diagonal.d.l {
+    left: 0;
+    bottom: 0;
+}
+
+/*#region interior diagonales*/
+.contenedorRedimencion.diagonal .agarreRedimencion {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: unset;
+    display: flex;
+}
+
+.contenedorRedimencion.diagonal .agarreRedimencion.vertical {
+    width: 100%;
+    height: var(--tamanioAgarre);
+}
+
+.contenedorRedimencion.diagonal .agarreRedimencion.horizontal {
+    width: var(--tamanioAgarre);
+    height: 100%;
+}
+
+.contenedorRedimencion.diagonal.u.r {
+    transform: rotate(90deg);
+}
+
+.contenedorRedimencion.diagonal.r.d {
+    transform: rotate(180deg);
+}
+
+.contenedorRedimencion.diagonal.d.l {
+    transform: rotate(270deg);
+}
+
+
+
+/*#endregion*/
+
+
+
+
+
+
+.contenedorRedimencion.diagonal.creciente .agarreRedimencion:hover {
+    cursor: nesw-resize;
+}
+
+.contenedorRedimencion.diagonal.decreciente .agarreRedimencion:hover {
+    cursor: nwse-resize;
+}
+
+/*#endregion*/
+
+
+.agarreRedimencion .barrita.vertical {
+    height: 100%;
+    width: var(--anchoBarritaRedimensionable);
+}
+
+.agarreRedimencion .barrita.horizontal {
+    width: 100%;
+    height: var(--anchoBarritaRedimensionable);
+}

@@ -1040,8 +1040,8 @@ const herramientas = [
 
                 ]]
         }
-    }, 
-    
+    },
+
     //#endregion
 
 ]

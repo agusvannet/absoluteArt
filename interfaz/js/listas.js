@@ -232,10 +232,9 @@ class listaRenderizable extends listaSimple {
         this.elementosRenderizados = [] // elementos renderizados , para identificar que borrar o re dibujar o no tocar
         this.elementosVisibles = [] // elementos visibles , para 
     }
-
     obtenerElementosVisibles() {
         const listaElementosVisibles = this.obtenerElementosActuales()
-        let canvas = listaElementosVisibles[0].querySelector('.contenedorCanvas')
+        let canvas = listaElementosVisibles[0].querySelector('.contenedorImagen')
 
 
         if (canvas.offsetHeight === 0 || canvas.offsetWidth === 0)
@@ -306,9 +305,8 @@ class listaRenderizable extends listaSimple {
 
         this.elementosRenderizados = elementosRenderizados;
     }
-
     renderizarElemento(elemento, tamanio) {
-        const contenedor = elemento.querySelector('.contenedorCanvas')
+        const contenedor = elemento.querySelector('.contenedorImagen')
         const canvasPreExistente = contenedor.querySelector('canvas')
         const canvasAgregar = canvasPreExistente ? canvasPreExistente : document.createElement('canvas')
         canvasAgregar.height = tamanio.height * 2
@@ -316,13 +314,11 @@ class listaRenderizable extends listaSimple {
         contenedor.append(canvasAgregar)
         this.funcionRenderizar(elemento.dataset.identificador, canvasAgregar)
     }
-
     limpiarElemento(elemento) {
-        const canvas = elemento.querySelector('.contenedorCanvas').querySelector('canvas')
+        const canvas = elemento.querySelector('.contenedorImagen').querySelector('canvas')
         if (canvas)
             canvas.remove()
     }
-
     limpiarElementos() {
         for (const actual of this.elementosRenderizados) {
             this.limpiarElemento(actual)
@@ -330,15 +326,70 @@ class listaRenderizable extends listaSimple {
         this.elementosRenderizados = []
         this.elementosVisibles = []
     }
-
     onscroll(limpiar = true) {
         if (this.controles)
             this.acomodarEstadoBotones();
         this.renderizarLista(limpiar);
     }
 }
+
+class listaRenderizableBarata extends listaRenderizable {
+    constructor({
+        lista,
+        categorias = [],
+        funcionRenderizar,
+        tamanioLista,
+        controles,
+        nombre,
+        orientacion,
+        ultimosTamanios = {
+            canvasRenderizado: { height: 1, width: 1 },
+            elementoListado: 1,
+            lista: 1,
+        },
+        canvasPrincipal = document.createElement('canvas'),
+        ctxPrincipal = canvasPrincipal.getContext('2d')
+    }) {
+        super({ lista, categorias, tamanioLista, controles, nombre, orientacion, ultimosTamanios, funcionRenderizar })
+        this.canvasPrincipal = canvasPrincipal
+        this.ctxPrincipal = ctxPrincipal
+        this.elementosRenderizados = [] // elementos renderizados , para identificar que borrar o re dibujar o no tocar
+        this.elementosVisibles = [] // elementos visibles , para 
+    }
+
+    renderizarElemento(elemento, tamanio) {
+        const contenedor = elemento.querySelector('.contenedorImagen')
+        let imagenElemento = contenedor.querySelector('img')
+        if (!imagenElemento) {
+            imagenElemento = document.createElement('img')
+            contenedor.append(imagenElemento)
+        }
+        if (!tamanio)
+            tamanio = {
+                width: imagenElemento.offsetWidth,
+                height: imagenElemento.offsetHeight,
+            }
+
+        if (this.canvasPrincipal.width !== tamanio.width * 2 || this.canvasPrincipal.height !== tamanio.height * 2) {
+            this.canvasPrincipal.width = tamanio.width * 2
+            this.canvasPrincipal.height = tamanio.height * 2
+        } else {
+            this.ctxPrincipal.clearRect(0, 0, tamanio.width * 2, tamanio.height * 2)
+        }
+
+        this.funcionRenderizar(elemento.dataset.identificador, this.canvasPrincipal)
+        imagenElemento.src = this.canvasPrincipal.toDataURL()
+    }
+    limpiarElemento(elemento) {
+        const img = elemento.querySelector('.contenedorImagen').querySelector('img')
+        if (img)
+            img.removeAttribute("src");
+
+    }
+}
+
 const listas = {
-    listaPresets: new listaRenderizable({
+    listaPresets: new listaRenderizableBarata({
         lista: document.getElementById('listaPresets').querySelector('.lista'),
         categorias: ['categoriaPreset', 'subCategoriaPreset', 'preset'],
         nombre: 'listaPresets',
@@ -347,7 +398,7 @@ const listas = {
             renderizarPreVisualizacionPreset(categoriaPresets.todos[identificador], canvas)
         }
     }),
-    listaSubCategPreset: new listaRenderizable({
+    listaSubCategPreset: new listaRenderizableBarata({
         lista: document.getElementById('listaSubCategoriasPreset').querySelector('.lista'),
         categorias: ['categoriaPresetBotones', 'categoriaHerramienta'],
         tamanioLista: 'chico',
@@ -357,12 +408,19 @@ const listas = {
             const presetDibujar = categoriaPresets[menu.categoriaHerramientaActiva][identificador][0]
             const padding = Math.round(window.innerHeight / 1080 * 6)
             const grosorOriginal = presetDibujar.trazo.grosor
-            presetDibujar.trazo.grosor = Math.round(canvas.offsetHeight / 100 * 15)
-            presetDibujar.renderizarPreset({ canvas, recalcularTrayectos: true, paddingHorizontal: padding, paddingVertical: padding })
+            presetDibujar.trazo.grosor = Math.round(canvas.height / 100 * 10)
+            presetDibujar.renderizarPreset({
+                canvas,
+                recalcularTrayectos: true,
+                paddingHorizontal: padding,
+                paddingVertical: padding,
+                acomodarTamanioCanvas: false,
+                tamanioCanvas: { height: canvas.offsetHeight * 2, width: canvas.offsetWidth * 2 }
+            })
             presetDibujar.trazo.grosor = grosorOriginal
         }
     }),
-    listaCategoriasValores: new listaRenderizable({
+    listaCategoriasValores: new listaRenderizableBarata({
         lista: document.getElementById('categoriasValoresPreset').querySelector('.lista'),
         categorias: ['categoriaValor'],
         tamanioLista: 'chico',

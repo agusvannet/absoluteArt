@@ -1,109 +1,4 @@
 
-class desplegable {
-    constructor({
-        nombre,
-        carpeta,
-        fugaz = false,
-        accionEspecialPlegado = () => { },
-        accionEspecialDeslegado = () => { },
-    }) {
-        this.nombre = nombre;
-        this.carpeta = carpeta;
-        this.fugaz = fugaz;
-        this.accionEspecialPlegado = accionEspecialPlegado;
-        this.accionEspecialDeslegado = accionEspecialDeslegado;
-    }
-
-    static desplegadosFugazes = [];
-    static desplegadosNormales = [];
-    static plegarFugazes(datosClick = document.querySelector('body')) {
-        const elementoClickeado = datosClick.target
-        for (let i = desplegable.desplegadosFugazes.length - 1; i >= 0; i--) {
-            const actual = desplegable.desplegadosFugazes[i]
-            const esHijo = desplegables[actual].carpeta.contains(elementoClickeado)
-            if (!esHijo) {
-                desplegables[actual].plegar()
-            }
-        }
-
-    }
-    static plegarNormales() {
-        for (let i = desplegable.desplegadosNormales.length - 1; i >= 0; i--) {
-            desplegables[desplegable.desplegadosNormales[i]].plegar()
-        }
-
-    }
-
-    cambiarEstado() {
-        if (this.carpeta.classList.contains('desplegado'))
-            this.plegar();
-        else
-            this.desplegar();
-    }
-    plegar() {
-        let indice = undefined
-        if (this.fugaz) {
-            indice = desplegable.desplegadosFugazes.indexOf(this.nombre)
-            if (indice > -1)
-                desplegable.desplegadosFugazes.splice(indice, 1)
-        } else {
-            indice = desplegable.desplegadosNormales.indexOf(this.nombre)
-            if (indice > -1)
-                desplegable.desplegadosNormales.splice(indice, 1)
-        }
-        this.carpeta.classList.remove('desplegado')
-        this.carpeta.classList.add('plegado')
-        this.accionEspecialPlegado()
-    }
-    desplegar() {
-        if (this.fugaz) {
-            desplegable.desplegadosFugazes.push(this.nombre)
-        } else {
-            desplegable.desplegadosNormales.push(this.nombre)
-        }
-        this.carpeta.classList.remove('plegado')
-        this.carpeta.classList.add('desplegado')
-        this.accionEspecialDeslegado()
-    }
-}
-
-const desplegables = {
-    configuracionPreset: new desplegable({
-        nombre: 'configuracionPreset',
-        carpeta: document.getElementById('configuracionPreset'),
-    }),
-    categoriasHerramienta: new desplegable({
-        nombre: 'categoriasHerramienta',
-        carpeta: document.getElementById('categoriasHerramienta'),
-        accionEspecialPlegado: () => { document.getElementById('configuracionPreset').classList.remove('alejado') },
-        accionEspecialDeslegado: () => { document.getElementById('configuracionPreset').classList.add('alejado') },
-    }),
-    configuracionGeneral: new desplegable({
-        fugaz: true,
-        nombre: 'configuracionGeneral',
-        carpeta: document.getElementById('configuracionGeneral'),
-    }),
-    seleccionHerramientas: new desplegable({
-        nombre: 'seleccionHerramientas',
-        carpeta: document.getElementById('seleccionHerramientas'),
-    }),
-    colorPrincipal: new desplegable({
-        fugaz: true,
-        nombre: 'colorPrincipal',
-        carpeta: document.getElementById('colorPrincipal'),
-    }),
-    seleccionRapida: new desplegable({
-        nombre: 'seleccionRapida',
-        carpeta: document.getElementById('seleccionRapida'),
-    }),
-    grosorPrincipal: new desplegable({
-        fugaz: true,
-        nombre: 'grosorPrincipal',
-        carpeta: document.getElementById('grosorPrincipal'),
-        accionEspecialDeslegado: () => { desplegables.configuracionPreset.plegar() },
-
-    }),
-}
 
 function acomodarProgresoRange(range) {
     range.style.setProperty('--progreso', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
@@ -163,7 +58,7 @@ function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
                 cambiarSubCategoriaHerramientaActiva('${subCategoria}')
                 listas.listaPresets.onscroll()
                 ">
-                <div class="contenedorCanvas"></div>
+                <div class="contenedorImagen"></div>
             <p>${subCategoria}</p>
         </button>
     `);
@@ -171,7 +66,6 @@ function agregarBotonSubCategoriasPreset(subCategoria, categoria) {
 
 function agregarPresetHtml(preset) {
     agregarBotonSubCategoriasPreset(preset.subCategoria, preset.categoria)
-
     const ubicacion = document.getElementById('listaPresets').querySelector('.subCategoriaPreset.' + preset.subCategoria + '.' + preset.categoria)
     let clases = 'preset '
     if (!pintor.obtenerHerramienta(preset.trazo.herramienta).perteneceCategoria(pintor.obtenerCategoria("pinceles")))
@@ -179,21 +73,32 @@ function agregarPresetHtml(preset) {
     ubicacion.insertAdjacentHTML('beforeend', `
         <div class="${clases}" id="preset-${preset.id}" data-identificador ="${preset.id}">
             <button type="button" class="presentacion" onclick =" cambiarPresetActivo(${preset.id}) ; ">
-            <div class="contenedorCanvas">
+            <div class="contenedorImagen">
 
             </div>
             <div class="nombrePreset">${preset.nombre}</div>
             </button>
             <div class="acciones">
-                <button type="button" class="boton accionPreset">
+                <button type="button" class="boton accionPreset" onclick="
+                    agregarPresetHtml(
+                        agregarPreset({
+                            trazoPreset : categoriaPresets.todos[Number(${preset.id})].trazo,
+                            nombre : 'Personalizado '+ preset.contadorPersonalizados,
+                            categoria :  categoriaPresets.todos[Number(${preset.id})].categoria,
+                            subCategoria : 'personalizados'
+                        })
+                    );
+                    listas.listaPresets.onscroll();
+                ">
                     <img src="/interfaz/imagenes/botonNaranja.svg" alt="">
                 </button>
             </div>
         </div>
     `);
+
 }
 
-function renderizarPreVisualizacionPreset(presRend, canvas) {
+function renderizarPreVisualizacionPreset(presRend, canvas, tamanioCanvas = { width: canvas.width, height: canvas.height }) {
     if (!canvas) {
         const preset = document.getElementById('preset-' + presRend.id);
         canvas = preset.querySelector('canvas')
@@ -202,6 +107,7 @@ function renderizarPreVisualizacionPreset(presRend, canvas) {
         return
     presRend.renderizarPreset({
         canvas,
+        tamanioCanvas,
         recalcularTrayectos: true,
         cantPuntos: 25,
         paddingHorizontal: 15,
@@ -237,9 +143,10 @@ class carpetaValor {
 }
 
 class carpetaValorSeleccionable extends carpetaValor {
-    constructor(valorProcedencia, carpeta, nombre, valorActual, listaSeleccionables, lienzoPresentacion, funcionRenderizar = () => { console.log('sin renderizador') }) {
+    constructor(valorProcedencia, carpeta, nombre, valorActual, listaSeleccionables, lienzoVirtual, funcionRenderizar = () => { console.log('sin renderizador') }, imgPresentacion) {
         super(valorProcedencia, carpeta, nombre, valorActual)
-        this.lienzoPresentacion = lienzoPresentacion
+        this.imgPresentacion = imgPresentacion
+        this.lienzoVirtual = lienzoVirtual
         this.listaSeleccionables = listaSeleccionables
         this.funcionRenderizar = funcionRenderizar
     }
@@ -248,8 +155,18 @@ class carpetaValorSeleccionable extends carpetaValor {
         const valorActual = (this.valorProcedencia.nombre) ? menu.trazoActivo[this.valorProcedencia.accesoVariable] : this.valorProcedencia
         this.valorActual.innerHTML = valorActual;
         this.listaSeleccionables.dataset.idtrazo = menu.idPresetActivo
-        if (this.lienzoPresentacion) {
-            this.funcionRenderizar(this.lienzoPresentacion, valorActual)
+        if (this.lienzoVirtual && this.imgPresentacion) {
+            if (
+                (this.lienzoVirtual.width !== this.imgPresentacion.offsetWidth * 2 ||
+                    this.lienzoVirtual.alto !== this.imgPresentacion.offsetHeight * 2) &&
+                (this.imgPresentacion.offsetWidth !== 0 ||
+                    this.imgPresentacion.offsetHeight !== 0)) {
+                this.lienzoVirtual.redimenzionar(this.imgPresentacion.offsetWidth * 2, this.imgPresentacion.offsetHeight * 2)
+
+            }
+
+            this.funcionRenderizar(this.lienzoVirtual, valorActual)
+            this.imgPresentacion.src = this.lienzoVirtual.canvas.toDataURL()
         }
     }
 }
@@ -406,7 +323,7 @@ function agregarValorAccion(ubicacion, valor, antesDespues = 'afterbegin') {
     <button class="valorPreset accion"  id="${valor.nombreCompleto}" data-idtrazo="${menu.idPresetActivo}" onclick="
             carpetasValoresTrazo['${valor.nombreCompleto}'].accion(Number(this.dataset.idtrazo));
             renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]); 
-            renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
+            listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.dataset.idtrazo)))
         ">
         <p class="nombreAccion">${valor.nombre}</p>
     </button>
@@ -436,7 +353,6 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
                     </div>
                     <button class="boton" type="button" onclick="
                     desplegables.${valor.nombreCompleto + 'Desplegable'}.cambiarEstado()
-                    listas.${valor.nombreCompleto}.onscroll(false)
                     ">
                         <p class="valorParametro">asd</p>
                     </button>
@@ -447,7 +363,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
     if (valor.preVisualizable) {
         document.getElementById(valor.nombreCompleto).insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
-                <canvas width="1" height="1" id="${valor.nombreCompleto}Canvas"></canvas>
+                <img   id="${valor.nombreCompleto}Imagen"></img>
             </div>
         `);
     }
@@ -458,7 +374,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
                 menu.trazoActivo.${valor.accesoVariable} = '${actual}' ;
                 renderizar(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]); 
                 carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValoresHtml('${actual}');
-                renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.parentNode.dataset.idtrazo)]);
+                listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.parentNode.dataset.idtrazo)))
                 listas.listaValores.onscroll();
               ">
                 <p>${actual}</p>
@@ -468,7 +384,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
             const lugarCanvas = document.getElementById(valor.nombreCompleto + actual)
             lugarCanvas.insertAdjacentHTML('beforeend', `
             <div class="representacionCanvas">
-                <div class="contenedorCanvas">
+                <div class="contenedorImagen">
                 </div>
             </div>
         `);
@@ -477,35 +393,38 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
 
     const carpetaActual = document.getElementById(valor.nombreCompleto)
     let lienzoPresentacion = undefined;
+    let imagenPresentacion = undefined;
     const parametrosLista = {
         lista: document.getElementById(valor.nombreCompleto).querySelector('.listaSeleccionables'),
         categorias: ['valorSeleccionable'],
         nombre: valor.nombreCompleto,
         controles: true,
     }
+    let funcioDesplegado = () => { }
     if (valor.preVisualizable) {
-        const canvasPresentacion = document.querySelector('#' + valor.nombreCompleto + 'Canvas')
-        lienzoPresentacion = lienzos.obtener({ canvas: canvasPresentacion, largo: canvasPresentacion.offsetWidth * 2, alto: canvasPresentacion.offsetHeight * 2 })
-
-        parametrosLista.funcionRenderizar = (identificador, canvas) => {
+        imagenPresentacion = document.querySelector('#' + valor.nombreCompleto + 'Imagen')
+        lienzoPresentacion = document.createElement('canvas')
+        lienzoPresentacion = lienzos.obtener({ canvas: lienzoPresentacion, largo: lienzoPresentacion.width, alto: lienzoPresentacion.height })
+        parametrosLista.funcionRenderizar = (identificador, canvasVirtual) => {
             valor.funcionRenderizar(
-                lienzos.obtener({ canvas, largo: canvas.width, alto: canvas.height }),
+                lienzos.obtener({ canvas: canvasVirtual, largo: canvasVirtual.width, alto: canvasVirtual.height }),
                 identificador
             )
         }
         listas[valor.nombreCompleto] =
-            new listaRenderizable(parametrosLista)
-    } else {
-        listas[valor.nombreCompleto] =
-            new listaSimple(parametrosLista)
-    }
-    listas[valor.nombreCompleto].onscroll(false)
+            new listaRenderizableBarata(parametrosLista)
 
+        funcioDesplegado = () => { listas[valor.nombreCompleto].onscroll() }
+
+    } else {
+        listas[valor.nombreCompleto] = new listaSimple(parametrosLista)
+    }
     desplegables[valor.nombreCompleto + 'Desplegable'] =
         new desplegable({
             nombre: valor.nombreCompleto + 'Desplegable',
             carpeta: carpetaActual.querySelector('.desplegableValor'),
-            fugaz: true
+            fugaz: true,
+            accionEspecialDeslegado: funcioDesplegado,
         })
     carpetasValoresTrazo[valor.nombreCompleto] =
         new carpetaValorSeleccionable(
@@ -516,6 +435,7 @@ function agregarValorSeleccionable(ubicacion, valor, antesDespues = 'afterbegin'
             carpetaActual.getElementsByClassName('listaSeleccionables')[0],
             lienzoPresentacion,
             (canvas, elemento) => { valor.funcionRenderizar(canvas, elemento) },
+            imagenPresentacion
         )
 }
 
@@ -528,7 +448,7 @@ function agregarValorSwitch(ubicacion, valor, antesDespues = 'afterbegin') {
             <button type="button" class="switch activo"  data-idtrazo = "${menu.idPresetActivo}"  onclick="
                 menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].switchear(this.dataset.idtrazo); 
                 renderizar(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
-                renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo])
+                listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.dataset.idtrazo)))
             ">
                 <div class="bordesitoFondoSwitch">
                     <div class="fondoSwitch">
@@ -563,7 +483,7 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                                 onclick="
                                     menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].restarPaso(Number(this.dataset.idtrazo))
                                     renderizar(categoriaPresets.todos[this.dataset.idtrazo])
-                                    renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo]) 
+                                    listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.dataset.idtrazo)))
                                 ">
                                     -
                             </button>
@@ -576,7 +496,7 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarValor(); 
                           " 
                           onchange="
-                          renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.dataset.idtrazo)]);
+                            listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.dataset.idtrazo)))
                           ${valor.onchangeExepcional}
                           ">
                      </div>
@@ -584,7 +504,7 @@ function agregarValorNumerico(ubicacion, valor, antesDespues = 'afterbegin') {
                     onclick="
                        menu.trazoActivo.${valor.accesoVariable} = carpetasValoresTrazo['${valor.nombreCompleto}'].sumarPaso(Number(this.dataset.idtrazo)) 
                        renderizar(categoriaPresets.todos[this.dataset.idtrazo])
-                       renderizarPreVisualizacionPreset(categoriaPresets.todos[this.dataset.idtrazo]) 
+                       listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.dataset.idtrazo)))
                  ">
                      +
                  </button>
@@ -643,7 +563,7 @@ function agregarValorConjunto(ubicacion, valor, antesDespues = 'afterbegin') {
                         </button>
                         <div class="rangeCaja inputRange">
                             <input type="range" class="range rangeJefe"
-                            onchange="renderizarPreVisualizacionPreset(categoriaPresets.todos[Number(this.parentNode.parentNode.dataset.idtrazo)])"
+                            onchange="listas.listaPresets.renderizarElemento(document.getElementById('preset-' + Number(this.parentNode.parentNode.dataset.idtrazo)))"
                             oninput ="${asignacionesValores}
                             this.parentNode.parentNode.parentNode.querySelector('.valorParametro').innerHTML = this.value;
                             carpetasValoresTrazo['${valor.nombreCompleto}'].actualizarNumerosHtml(); 
@@ -744,7 +664,7 @@ function agregarValoresTrazo() {
                 mostrarCategoriaValorCorrecta('${valor.categoria}');
                 listas.listaValores.acomodarEstadoBotones();
                 " >
-                    <div class="contenedorCanvas"></div>
+                    <div class="contenedorImagen"></div>
                     <p>${valor.categoria}</p>
                 </button>
             `);
