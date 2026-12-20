@@ -10,4 +10,4 @@ const ultimaFigura = pintor.obtenerCategoria('figurasSello').herramientas
 mostrarCategoriaValorCorrecta(menu.categoriaValorSeleccionada)
 listas.listaCategoriasValores.onscroll()
 
-desplegables.gestionCapas.cambiarEstado()
+//  desplegables.gestionCapas.cambiarEstado()

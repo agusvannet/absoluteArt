@@ -145,16 +145,17 @@
 
 
 
-.contenedorRedimencion.diagonal.creciente .agarreRedimencion:hover {
+.contenedorRedimencion.diagonal.creciente .agarreRedimencion.diagonal:hover {
+    position: absolute;
+    top: 100%;
     cursor: nesw-resize;
 }
 
-.contenedorRedimencion.diagonal.decreciente .agarreRedimencion:hover {
+.contenedorRedimencion.diagonal.decreciente .agarreRedimencion.diagonal:hover {
     cursor: nwse-resize;
 }
 
 /*#endregion*/
-
 
 .agarreRedimencion .barrita.vertical {
     height: 100%;
@@ -164,4 +165,13 @@
 .agarreRedimencion .barrita.horizontal {
     width: 100%;
     height: var(--anchoBarritaRedimensionable);
+}
+
+.redimensionando {
+    transition: unset !important;
+}
+
+.contenedorRedimencion.invisible .barrita,
+.agarreRedimencion.invisible .barrita {
+    background-color: transparent;
 }

@@ -93,6 +93,9 @@ const menu = {
     funcionPointerdown: undefined,
     funcionPointermove: undefined,
     funcionPointerup: undefined,
+    funcionPointerleave: undefined,
+    cancelarTrackeoEnPointerup: true,
+    cancelarTrackeoEnPointerleave: false,
 
     equivalenciaNombres: {
         h: 'Tonalidad',
@@ -130,6 +133,18 @@ const menu = {
         }
         this.categoriasValores[valorTrazo.categoria].agregarValor(valorTrazo)
     },
+    cancelacionTrackeos() {
+        menu.funcionPointerdown = undefined;
+        menu.funcionPointermove = undefined;
+        menu.funcionPointerup = undefined;
+        menu.funcionPointerleave = undefined;
+
+        menu.nombreElementoClickeado = undefined;
+        menu.tipoElementoClickeado = undefined;
+        menu.clickeando = false;
+        menu.cancelarTrackeoEnPointerup = true;
+        menu.cancelarTrackeoEnPointerleave = false;
+    }
 }
 menu.categoriaHerramientaActiva = menu.tiposHerramientas[0]
 menu.trazoActivo = categoriaPresets.todos[menu.idPresetActivo].trazo
@@ -145,7 +160,7 @@ body.addEventListener('pointerdown', (e) => {
     menu.clickeando = true;
     if (menu.funcionPointerdown) {
         menu.funcionPointerdown(e)
-    } 
+    }
     accionSiempreActivaOnclick(e)
 })
 
@@ -159,11 +174,14 @@ body.addEventListener('pointerup', (e) => {
     if (menu.funcionPointerup)
         menu.funcionPointerup(e)
 
-    menu.funcionPointerdown = undefined;
-    menu.funcionPointermove = undefined;
-    menu.funcionPointerup = undefined;
+    if (menu.cancelarTrackeoEnPointerup)
+        menu.cancelacionTrackeos()
+})
 
-    menu.nombreElementoClickeado = undefined;
-    menu.tipoElementoClickeado = undefined;
-    menu.clickeando = false;
+body.addEventListener('pointerleave', (e) => {
+    if (menu.funcionPointerleave)
+        menu.funcionPointerleave(e)
+
+    if (menu.cancelarTrackeoEnPointerleave)
+        menu.cancelacionTrackeos()
 })
