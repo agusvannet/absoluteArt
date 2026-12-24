@@ -301,8 +301,8 @@
 
 
 .redimensionableEjemplo {
-    --alto: 100px;
-    --largo: 100px;
+    --alto: 101px;
+    --largo: 101px;
     min-width: 70px;
     min-height: 70px;
     color: white;

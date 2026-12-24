@@ -4,10 +4,10 @@ class redimensionable {
         carpeta,
         controlesVisibles = true,
         controlesHabilitados = ['u', 'ur', 'r', 'rd', 'd', 'dl', 'l', 'lu'], // forma identico al de un cubo de rubik pero en minuscula (par de años utiles) ['u','ur','r','rd','d','dl','l','lu'],
-        rebotar = false,
+        rebotar = { x: false, y: false },
+        reboteCentrado = { x: false, y: false },
+        anclaje = { x: false, y: false },
         diagonalesSimetricas = true,
-        anclajeVertical = false,
-        anclajeHorizontal = false,
         calculoDiferenciaTamanioVertical = (y) => { return y },
         calculoDiferenciaTamanioHorizontal = (x) => { return x },
     }) {
@@ -15,10 +15,10 @@ class redimensionable {
         this.carpeta = carpeta;
         this.controlesVisibles = controlesVisibles;
         this.controlesHabilitados = controlesHabilitados;
-        this.rebotar = { x: false, y: false };
         this.diagonalesSimetricas = diagonalesSimetricas;
-        this.anclajeVertical = anclajeVertical;
-        this.anclajeHorizontal = anclajeHorizontal;
+        this.rebotar = { x: rebotar.x ? true : false, y: rebotar.y ? true : false };
+        this.reboteCentrado = { x: reboteCentrado.x ? true : false, y: reboteCentrado.y ? true : false };
+        this.anclaje = { x: anclaje.x ? true : false, y: anclaje.y ? true : false };;
         this.calculoDiferenciaTamanioVertical = calculoDiferenciaTamanioVertical;
         this.calculoDiferenciaTamanioHorizontal = calculoDiferenciaTamanioHorizontal;
         this.agregarControles()
@@ -81,45 +81,49 @@ class redimensionable {
                 elementoGenerado.classList.add('invisible')
         }
     }
-    obtenerDatosActuales(handleClickeado, e) {
-        this.tamanioOriginal.largo = this.carpeta.offsetWidth
-        this.tamanioOriginal.alto = this.carpeta.offsetHeight
-
-
-        if (handleClickeado.includes('r')) {
-            this.ubicacionHandle.r = e.x
-            this.ubicacionHandle.l = e.x - this.tamanioOriginal.largo
-        } else if (handleClickeado.includes('l')) {
-            this.ubicacionHandle.r = e.x + this.tamanioOriginal.largo
-            this.ubicacionHandle.l = e.x
-        }
-
-        if (handleClickeado.includes('u')) {
-            this.ubicacionHandle.u = e.y
-            this.ubicacionHandle.d = e.y + this.tamanioOriginal.alto
-        } else if (handleClickeado.includes('d')) {
-            this.ubicacionHandle.u = e.y - this.tamanioOriginal.alto
-            this.ubicacionHandle.d = e.y
-        }
-
-
+    obtenerDatosActuales(handleClickeado, e, desfaze) {
+        console.log(desfaze)
         const estilos = getComputedStyle(this.carpeta)
         const datosTranslateCrudos = (estilos.translate).split(' ');
         const obtenerCordenada = (text) => {
             return Number(text.slice(0, -2))
         }
 
-        this.tamanioMinimo.largo = obtenerCordenada(estilos.minWidth)
-        this.tamanioMinimo.alto = obtenerCordenada(estilos.minHeight)
+        if (handleClickeado.includes('u') || handleClickeado.includes('d')) {
+            this.tamanioOriginal.alto = this.carpeta.offsetHeight
+            if (handleClickeado.includes('u')) {
+                this.ubicacionHandle.u = e.y
+                this.ubicacionHandle.d = e.y + this.tamanioOriginal.alto
+            } else if (handleClickeado.includes('d')) {
+                this.ubicacionHandle.u = e.y - this.tamanioOriginal.alto
+                this.ubicacionHandle.d = e.y
+            }
+            this.tamanioMinimo.alto = obtenerCordenada(estilos.minHeight)
+            this.trasladoOriginal.y = datosTranslateCrudos[1] ? obtenerCordenada(datosTranslateCrudos[1]) : 0
 
-        this.trasladoOriginal.x = datosTranslateCrudos[0] !== 'none' ? obtenerCordenada(datosTranslateCrudos[0]) : 0
-        this.trasladoOriginal.y = datosTranslateCrudos[1] ? obtenerCordenada(datosTranslateCrudos[1]) : 0
-
+        }
+        if (handleClickeado.includes('r') || handleClickeado.includes('l')) {
+            this.tamanioOriginal.largo = this.carpeta.offsetWidth
+            if (handleClickeado.includes('r')) {
+                this.ubicacionHandle.r = e.x
+                this.ubicacionHandle.l = e.x - this.tamanioOriginal.largo
+            } else if (handleClickeado.includes('l')) {
+                this.ubicacionHandle.r = e.x + this.tamanioOriginal.largo
+                this.ubicacionHandle.l = e.x
+            }
+            this.tamanioMinimo.largo = obtenerCordenada(estilos.minWidth)
+            this.trasladoOriginal.x = datosTranslateCrudos[0] !== 'none' ? obtenerCordenada(datosTranslateCrudos[0]) : 0
+        }
     }
     activarRedimension(handleClickeado, e) {
         console.log(handleClickeado)
-        this.obtenerDatosActuales(handleClickeado, e)
-
+        if (handleClickeado.includes('r') || handleClickeado.includes('l')) {
+            this.obtenerDatosActuales('u', e)
+            this.obtenerDatosActuales(handleClickeado, e)
+        } else {
+            this.obtenerDatosActuales('r', e)
+            this.obtenerDatosActuales(handleClickeado, e)
+        }
 
         this.carpeta.classList.add('redimensionando')
         if (handleClickeado === 'u' || handleClickeado === 'd') {
@@ -140,13 +144,13 @@ class redimensionable {
             let nuevoTamanioY = undefined
 
             if (handleClickeado.includes('r') || handleClickeado.includes('l')) {
-                const cambioHorizontal = this.redimensionHorizontal(e, handleClickeado)
+                const cambioHorizontal = this.redimensionHorizontal(handleClickeado, e)
                 trasladoX = cambioHorizontal.traslado
                 nuevoTamanioX = cambioHorizontal.tamanio
             }
 
             if (handleClickeado.includes('d') || handleClickeado.includes('u')) {
-                const cambioVertical = this.redimensionVertical(e, handleClickeado)
+                const cambioVertical = this.redimensionVertical(handleClickeado, e)
                 trasladoY = cambioVertical.traslado
                 nuevoTamanioY = cambioVertical.tamanio
             }
@@ -155,8 +159,6 @@ class redimensionable {
             trasladoY = trasladoY === undefined ? this.trasladoOriginal.y : trasladoY
             nuevoTamanioX = nuevoTamanioX === undefined ? this.tamanioOriginal.largo : nuevoTamanioX
             nuevoTamanioY = nuevoTamanioY === undefined ? this.tamanioOriginal.alto : nuevoTamanioY
-            console.log(trasladoX, ' ', trasladoY)
-            console.log(nuevoTamanioX, ' ', nuevoTamanioX)
 
             this.carpeta.style.setProperty('--alto', nuevoTamanioY + 'px');
             this.carpeta.style.setProperty('--largo', nuevoTamanioX + 'px');
@@ -173,41 +175,98 @@ class redimensionable {
         menu.funcionPointerleave = cancelacion
         menu.cancelarTrackeoEnPointerleave = true
     }
-    redimensionHorizontal(e, handleClickeado) {
+    redimensionHorizontal(handleClickeado, e) {
+        //#region previo if
         let traslado = this.trasladoOriginal.x
         let tamanio = this.tamanioOriginal.largo
 
-        if (this.rebotando.x)
-            handleClickeado = handleClickeado === 'r' ? 'l' : 'r'
+        const handleUsar = this.rebotando.x ?
+            handleClickeado.includes('r') ?
+                'l' :
+                'r'
+            : handleClickeado
 
-        let diferenciaHorizontal = e.x - this.ubicacionHandle[handleClickeado.includes('l') ? 'l' : 'r']
+        let diferenciaHorizontal = e.x - this.ubicacionHandle[handleUsar.includes('l') ? 'l' : 'r']
+        if (handleUsar.includes('l'))
+            diferenciaHorizontal *= -1
 
-        if (diferenciaHorizontal) {
-            if (handleClickeado.includes('l'))
-                diferenciaHorizontal *= -1
-
-            const nuevoLargo = this.tamanioOriginal.largo + this.calculoDiferenciaTamanioHorizontal(diferenciaHorizontal)
-
-            if (nuevoLargo >= this.tamanioMinimo.largo) {
-                tamanio = nuevoLargo
-                if (handleClickeado.includes('l')) {
-                    if (!this.anclajeHorizontal) {
+        let nuevoLargo = this.tamanioOriginal.largo + this.calculoDiferenciaTamanioHorizontal(diferenciaHorizontal)
+        //#endregion
+        if (nuevoLargo > 0) {
+            if (handleUsar.includes('l')) {
+                if (!this.anclaje.x) {
+                    if (this.tamanioMinimo.largo > nuevoLargo)
+                        traslado = this.trasladoOriginal.x + this.tamanioOriginal.largo - this.tamanioMinimo.largo
+                    else
                         traslado = (this.trasladoOriginal.x + diferenciaHorizontal * -1)
-                    }
                 }
+            }
+            tamanio = Math.max(this.tamanioMinimo.largo, nuevoLargo)
+        } else {
+            if (this.rebotar.x) {
+                this.rebotando.x = this.rebotando.x === true ? false : true;
+                const handleOpuesto = handleUsar.includes('r') ? 'l' : 'r'
+                if (!this.reboteCentrado.x)
+                    this.saltoHorizontal(handleOpuesto)
+                this.obtenerDatosActuales(handleOpuesto, e)
+                return this.redimensionHorizontal(handleClickeado, e)
             } else {
-                if (nuevoLargo <= 0) {
-                    this.rebotando.x = this.rebotando.x === true ? false : true;
-                    this.obtenerDatosActuales(handleClickeado.includes('r') ? 'l' : 'r', e)
-                    return this.redimensionHorizontal(e, handleClickeado)
-                } else {
-                    //tamanio = this.tamanioMinimo.largo
-                    //if (handleClickeado.includes('l')) {
-                    //    if (!this.anclajeHorizontal) {
-                    //        traslado = (this.trasladoOriginal.x + this.tamanioMinimo.largo - this.tamanioOriginal.largo)
-                    //    }
-                    //}
+                if (!this.anclaje.x && handleUsar.includes('l')) {
+                    traslado = this.trasladoOriginal.x + this.tamanioOriginal.largo - this.tamanioMinimo.largo
                 }
+                tamanio = this.tamanioMinimo.largo
+            }
+        }
+        return {
+            traslado,
+            tamanio
+        }
+    }
+    redimensionVertical(handleClickeado, e) {
+        //#region previo if
+        let traslado = this.trasladoOriginal.y
+        let tamanio = this.tamanioOriginal.alto
+
+        const handleUsar = this.rebotando.y ?
+            handleClickeado.includes('d') ?
+                'u' :
+                'd'
+            : handleClickeado
+
+        let diferenciaVertical = e.y - this.ubicacionHandle[handleUsar.includes('u') ? 'u' : 'd']
+        if (handleUsar.includes('u'))
+            diferenciaVertical *= -1
+
+        const nuevoAlto = this.tamanioOriginal.alto + this.calculoDiferenciaTamanioVertical(diferenciaVertical)
+        //#endregion
+        if (nuevoAlto > 0) {
+            if (handleUsar.includes('u')) {
+                if (!this.anclaje.y) {
+                    if (this.tamanioMinimo.alto > nuevoAlto)
+                        traslado = (this.trasladoOriginal.y + this.tamanioOriginal.alto) - this.tamanioMinimo.alto
+                    else
+                        traslado = (this.trasladoOriginal.y + diferenciaVertical * -1)
+                }
+            }
+            tamanio = Math.max(this.tamanioMinimo.alto, nuevoAlto)
+        } else {
+            if (this.rebotar.y) {
+                this.rebotando.y = this.rebotando.y === true ? false : true;
+                const handleOpuesto = handleUsar.includes('d') ? 'u' : 'd'
+
+                if (!this.reboteCentrado.y) {
+                    this.saltoVertical(handleOpuesto)
+                    this.obtenerDatosActuales(handleOpuesto, e, this.tamanioMinimo.alto)
+                } else {
+                    this.obtenerDatosActuales(handleOpuesto, e)
+                }
+
+                return this.redimensionVertical(handleClickeado, e)
+            } else {
+                if (!this.anclaje.y && handleUsar.includes('u')) {
+                    traslado = this.trasladoOriginal.y + this.tamanioOriginal.alto - this.tamanioMinimo.alto
+                }
+                tamanio = this.tamanioMinimo.alto
             }
         }
         return {
@@ -216,39 +275,21 @@ class redimensionable {
         }
     }
 
-    redimensionVertical(e, handleClickeado) {
-        let traslado = this.trasladoOriginal.y
-        let tamanio = this.tamanioOriginal.alto
-        if (this.rebotando.y)
-            handleClickeado = handleClickeado.includes('d') ? 'u' : 'd'
+    saltoHorizontal(direccion) {
+        let tamanioSalto = this.tamanioMinimo.largo
+        if (direccion === 'l')
+            tamanioSalto *= -1
+        tamanioSalto += this.trasladoOriginal.x
 
-        let diferenciaVertical = e.y - this.ubicacionHandle[handleClickeado.includes('u') ? 'u' : 'd']
+        this.carpeta.style.translate = `${tamanioSalto}px ${this.trasladoOriginal.y}px`;
+    }
+    saltoVertical(direccion) {
+        let tamanioSalto = this.tamanioMinimo.alto
+        if (direccion === 'u')
+            tamanioSalto *= -1
+        tamanioSalto += this.trasladoOriginal.y
 
-        if (handleClickeado.includes('u'))
-            diferenciaVertical *= -1
-
-        const nuevoAlto = this.tamanioOriginal.alto + this.calculoDiferenciaTamanioVertical(diferenciaVertical)
-
-        if (nuevoAlto >= this.tamanioMinimo.alto) {
-            tamanio = nuevoAlto
-            if (handleClickeado.includes('u')) {
-                if (!this.anclajeVertical) {
-                    traslado = (this.trasladoOriginal.y + diferenciaVertical * -1)
-                }
-            }
-        } else {
-            if (nuevoAlto < 0) {
-                this.rebotando.y = this.rebotando.y === true ? false : true;
-                this.obtenerDatosActuales(handleClickeado.includes('d') ? 'u' : 'd', e)
-                return this.redimensionVertical(e, handleClickeado)
-            } else {
-                tamanio = this.tamanioMinimo.alto
-            }
-        }
-        return {
-            traslado,
-            tamanio
-        }
+        this.carpeta.style.translate = `${this.trasladoOriginal.x}px ${tamanioSalto}px`;
     }
 
 
@@ -259,14 +300,15 @@ const redimensionables = {
         nombre: 'gestorCapas',
         carpeta: document.getElementById('gestionCapas').querySelector('.contenido'),
         controlesHabilitados: ['l'],
-        anclajeVertical: true,
-        anclajeHorizontal: true,
+        anclaje: { x: true, y: true },
         calculoDiferenciaTamanioVertical: (y) => { return y * 2 }
     }),
     redimensionableEjemplo: new redimensionable({
         nombre: 'redimensionableEjemplo',
         carpeta: document.querySelector('.redimensionableEjemplo'),
         controlesHabilitados: ['u', 'ur', 'r', 'rd', 'd', 'dl', 'l', 'lu'],
+        rebotar: { x: true, y: true },
+        //reboteCentrado: { x: true, y: true },
 
     })
 }

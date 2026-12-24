@@ -14,9 +14,8 @@
 
     user-select: none;
     -webkit-user-select: none;
-
 }
-
+ 
 .agarreRedimencion .barrita {
     background-color: var(--colorAgarre);
     border-radius: calc(var(--px) * 215);
